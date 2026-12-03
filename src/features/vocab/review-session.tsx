@@ -253,9 +253,14 @@ function Session({ initial }: { initial: ReviewCard[] }) {
                 </p>
               )}
               {card.kind === "own" && <p className="font-semibold">{input ? `„${input}“` : "Kein Satz geschrieben."}</p>}
-              <p className="mt-0.5 text-[14px]">
-                {card.kind === "own" ? "Eine KI-Rückmeldung zu eigenen Sätzen kommt in Schritt 4." : <em>{v.exampleEs}</em>}
-              </p>
+              {card.kind === "own" ? (
+                <p className="mt-0.5 text-[14px]">Tipp: Für Feedback zu eigenen Sätzen nutze „Sprechen &amp; Schreiben“.</p>
+              ) : (
+                <>
+                  <p className="mt-1 font-serif text-[18px] leading-snug">{card.kind === "es-de" && card.context ? card.context : v.exampleEs}</p>
+                  <p className="text-[13px] text-moss">{card.kind === "es-de" && card.context ? card.contextDe : v.exampleDe}</p>
+                </>
+              )}
             </div>
             <p className="mb-2.5 mt-4 font-serif text-[22px] italic">Wie sicher warst du?</p>
             <div className="grid grid-cols-3 gap-2.5">

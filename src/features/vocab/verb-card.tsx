@@ -32,7 +32,7 @@ export function VerbCard({ verb, level = "B1" }: { verb: VerbForms; level?: "A2"
         ))}
       </dl>
 
-      <button type="button" onClick={() => speak(verb.presente.map(([, f]) => f).join(", "), { rate: 0.8 })} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-paper px-3.5 text-[13px] font-semibold">
+      <button type="button" onClick={() => speak(verb.presente.map(([, f]) => f).join(", "), { speed: 0.85 })} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-paper px-3.5 text-[13px] font-semibold">
         <Icon name="sound" size={16} /> Anhören
       </button>
 

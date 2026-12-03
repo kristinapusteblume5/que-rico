@@ -2,7 +2,7 @@
 
 Krissis persönliche Spanisch-Lernapp – ein Magazin mit Sprachcoach und Journal, keine Duolingo-Kopie.
 
-**Stand: Schritt 3 – Lernstand wird auf dem Gerät gespeichert.** Noch ohne Cloud-Datenbank, Login und KI.
+**Stand: Schritt 5 – natürliche Stimme und Sprachaufnahmen mit Auswertung.** Lernstand auf dem Gerät, Zugang per Passwort.
 
 ## Was schon funktioniert
 
@@ -12,6 +12,11 @@ Krissis persönliche Spanisch-Lernapp – ein Magazin mit Sprachcoach und Journa
 - **Grammatik:** Lernpfad in drei Phasen, Beispiellektion „Ser und Estar“
 - **Sprechen & Schreiben:** echte Sprachaufnahme im Browser, Schreibfeld, Beispiel-Feedback im späteren Format
 - **Fortschritt:** Fehlerprofil, einstellbare Wiederholungsabstände
+
+## KI einrichten
+
+In Vercel unter **Settings → Environment Variables** eintragen (siehe `.env.example`):
+`GEMINI_API_KEY` (kostenlos) oder `ANTHROPIC_API_KEY`, `APP_PASSWORD`, `APP_SECRET`, `OPENAI_API_KEY`, optional `AI_MODEL`, `TTS_MODEL`, `STT_MODEL`, `TTS_VOICE`. Danach neu deployen.
 
 ## Entwickeln
 
@@ -35,5 +40,5 @@ src/lib/          Lernlogik (srs, progress, learning, article), Speicher (store)
 
 3. ✓ Lernstand auf dem Gerät (gelesene Texte, Wiederholungen, Pakete, Einstellungen, Sicherung)
    Supabase (Cloud-Sicherung, Login nur für Krissi) folgt zusammen mit der KI
-4. KI: Texte erzeugen, Korrektur, Fehlerprofil
-5. Natürliche Stimme (TTS) und Transkription (STT)
+4. ✓ KI: Korrektur (Schreiben, Fragen, Grammatik), neue Texte, echtes Fehlerprofil
+5. ✓ Kostenlos: Spracherkennung des Browsers und Gerätestimme. Optional: natürliche Stimme (TTS, zwischengespeichert) und Transkription (STT) mit Feedback

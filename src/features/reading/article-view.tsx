@@ -4,19 +4,20 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BottomSheet, Button, ButtonLink, cx, Highlight, Icon, RoundLink } from "@/components/ui";
 import { segmentAt, segmentParagraphs, speechText } from "@/lib/article";
-import { canSpeak, speak, stopSpeaking } from "@/lib/speak";
+import { speak, stopSpeaking, useNaturalVoice } from "@/lib/speak";
 import { shortDate } from "@/lib/format";
 import { markRead, unmarkRead } from "@/lib/progress";
 import { collection, verbs } from "@/lib/sample-data";
 import { useProgress } from "@/lib/store";
+import { FeedbackError, FeedbackPanel, useFeedback } from "@/features/practice/feedback-panel";
 import type { Article, Token, Vocab } from "@/lib/types";
 
 const bare = (s: string) => s.toLowerCase().replace(/^(el|la|los|las) /, "").split(" / ")[0].trim();
 
 const SPEEDS = [
-  { label: "1×", rate: 0.95 },
-  { label: "0,85×", rate: 0.8 },
-  { label: "0,7×", rate: 0.68 },
+  { label: "1×", speed: 1 },
+  { label: "0,85×", speed: 0.85 },
+  { label: "0,7×", speed: 0.7 },
 ];
 
 export function ArticleView({ article }: { article: Article }) {
@@ -25,6 +26,15 @@ export function ArticleView({ article }: { article: Article }) {
 
   const [open, setOpen] = useState<string | null>(null);
   const { progress, update } = useProgress();
+  const naturalVoice = useNaturalVoice();
+  const [answers, setAnswers] = useState<string[]>(() => article.questions.map(() => ""));
+  const fb = useFeedback("read");
+  const answered = answers.map((a, i) => (a.trim() ? `${i + 1}) ${a.trim()}` : "")).filter(Boolean).join("\n");
+  const checkAnswers = () =>
+    fb.run({
+      task: `Fragen zum Text „${article.title}“: ${article.questions.map((q, i) => `${i + 1}) ${q}`).join(" ")}`,
+      answer: answered,
+    });
   const readOn = progress.read[article.slug];
 
   const inCollection = (key: string, t: Token) =>
@@ -39,7 +49,7 @@ export function ArticleView({ article }: { article: Article }) {
         de: t.de,
         pos: t.pos,
         exampleEs: t.example ?? "",
-        exampleDe: t.context,
+        exampleDe: t.exampleDe ?? t.context,
         region: t.region,
         regionNote: t.regionNote,
         stage: 0,
@@ -51,7 +61,6 @@ export function ArticleView({ article }: { article: Article }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0);
   const [pos, setPos] = useState(-1);
-  const [answers, setAnswers] = useState<string[]>(() => article.questions.map(() => ""));
 
   const stop = useCallback(() => {
     stopSpeaking();
@@ -61,7 +70,7 @@ export function ArticleView({ article }: { article: Article }) {
 
   const play = (from = 0) => {
     const ok = speak(text.slice(from), {
-      rate: SPEEDS[speed].rate,
+      speed: SPEEDS[speed].speed,
       onBoundary: (i) => setPos(from + i),
       onEnd: () => {
         setPlaying(false);
@@ -92,7 +101,6 @@ export function ArticleView({ article }: { article: Article }) {
           type="button"
           aria-label={playing ? "Pause" : "Vorlesen"}
           onClick={() => (playing ? stop() : play(0))}
-          disabled={!canSpeak()}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-forest text-lime disabled:opacity-40"
         >
           <Icon name={playing ? "pause" : "play"} size={16} />
@@ -101,7 +109,7 @@ export function ArticleView({ article }: { article: Article }) {
           <div className="h-1.5 overflow-hidden rounded-full bg-[#e3e9e6]">
             <div className="h-1.5 rounded-full bg-gradient-to-r from-[#b9dc86] to-lime-strong transition-[width] duration-300" style={{ width: `${audioPct}%` }} />
           </div>
-          <p className="mt-1 text-[12px] text-sage">{playing ? "Lies mit – das aktuelle Wort ist markiert" : "Vorschau-Stimme des Geräts"}</p>
+          <p className="mt-1 text-[12px] text-sage">{playing ? "Lies mit – das aktuelle Wort ist markiert" : naturalVoice ? "Natürliche Stimme · Mexiko" : "Stimme des Geräts"}</p>
         </div>
         <button
           type="button"
@@ -178,8 +186,16 @@ export function ArticleView({ article }: { article: Article }) {
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-[12px] text-sage">Feedback zu deinen Antworten kommt mit der KI-Integration.</p>
-        <ButtonLink href="/sprechen" className="mt-3 w-full">
+        <Button onClick={checkAnswers} disabled={!answered || fb.busy} className="mt-4 w-full">
+          {fb.busy ? "Die KI liest mit …" : "Antworten prüfen →"}
+        </Button>
+        <FeedbackError error={fb.error} />
+        {fb.result && (
+          <div className="mt-5 border-t border-line pt-4">
+            <FeedbackPanel answer={answered} result={fb.result} />
+          </div>
+        )}
+        <ButtonLink href="/sprechen" variant="quiet" className="mt-4 w-full">
           Weiter zum Sprechen →
         </ButtonLink>
       </section>
@@ -193,7 +209,7 @@ export function ArticleView({ article }: { article: Article }) {
               <button
                 type="button"
                 aria-label="Aussprache anhören"
-                onClick={() => speak(tok.lemma.replace(/^(el|la|los|las) /, ""), { rate: 0.85 })}
+                onClick={() => speak(tok.lemma.replace(/^(el|la|los|las) /, ""), { speed: 0.9 })}
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-lime"
               >
                 <Icon name="sound" size={17} stroke={1.9} />
@@ -221,6 +237,7 @@ export function ArticleView({ article }: { article: Article }) {
                 <div className="rounded-[20px] bg-mist px-3.5 py-3">
                   <p className="text-[12px] font-bold text-sage">Beispiel</p>
                   <p className="font-serif text-[18px] leading-tight">{tok.example}</p>
+                  {tok.exampleDe && <p className="mt-0.5 text-[12px] text-sage">{tok.exampleDe}</p>}
                 </div>
               )}
             </div>

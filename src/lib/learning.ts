@@ -3,7 +3,7 @@
 
 import { dayKey, dueWords, newWords, stateOf, type Progress } from "./progress.ts";
 import { articles, collection, packs, reviewSession, type ReviewCard, type VocabPack } from "./sample-data.ts";
-import type { Vocab } from "./types.ts";
+import type { Article, Vocab } from "./types.ts";
 
 export const NEW_PER_DAY = 5;
 export const REVIEW_LIMIT = 20;
@@ -34,10 +34,20 @@ export function packLearned(p: Progress, pack: VocabPack) {
   return packVocab(pack).filter((v) => p.srs[v.id]).length;
 }
 
+/** Alle Texte: feste Magazintexte und von der KI geschriebene. */
+export function allArticles(p: Progress): Article[] {
+  return [...articles, ...p.generated];
+}
+
+export function articleHref(p: Progress, a: Article) {
+  return p.generated.some((g) => g.slug === a.slug) ? `/lesen/eigen?id=${encodeURIComponent(a.slug)}` : `/lesen/${a.slug}`;
+}
+
 /** Text des Tages: heute gelesen → dieser, sonst der erste ungelesene. */
 export function todaysArticle(p: Progress, now = new Date()) {
   const today = dayKey(now);
-  return articles.find((a) => p.read[a.slug] === today) ?? articles.find((a) => !p.read[a.slug]) ?? articles[0];
+  const all = allArticles(p);
+  return all.find((a) => p.read[a.slug] === today) ?? all.find((a) => !p.read[a.slug]) ?? all[0];
 }
 
 /** Neue Wörter für heute: aus Texten (Sammlung) plus das Tempo jedes aktiven Pakets.

@@ -1,18 +1,22 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Button, cx, RoundLink, Sheet, SheetTitle } from "@/components/ui";
 import { activeVocabCount, allVocab } from "@/lib/learning";
 import { dayKey } from "@/lib/progress";
-import { articles, mistakeProfile } from "@/lib/sample-data";
+import { allArticles } from "@/lib/learning";
+import { mistakeStats } from "@/lib/progress";
 import { DEFAULT_INTERVALS } from "@/lib/srs";
 import { exportProgress, importProgress, useProgress } from "@/lib/store";
 
 const trendText = { weniger: "wird seltener", gleich: "unverändert", mehr: "kommt öfter vor" };
 
 export function ProgressView() {
-  const max = Math.max(...mistakeProfile.map((m) => m.count));
   const { progress, update } = useProgress();
+  const mistakeProfile = mistakeStats(progress);
+  const max = Math.max(1, ...mistakeProfile.map((m) => m.count));
+  const articles = allArticles(progress);
   const { intervals, share } = progress.settings;
   const setIntervals = (fn: (a: number[]) => number[]) => update((p) => ({ ...p, settings: { ...p.settings, intervals: fn(p.settings.intervals) } }));
   const setShare = (n: number) => update((p) => ({ ...p, settings: { ...p.settings, share: n } }));
@@ -21,6 +25,17 @@ export function ProgressView() {
   const learnDays = Object.values(progress.log).filter((a) => a.length).length;
   const readCount = articles.filter((a) => progress.read[a.slug]).length;
   const fileRef = useRef<HTMLInputElement>(null);
+  const [ai, setAi] = useState<{ configured: boolean; authed: boolean } | null>(null);
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then(setAi)
+      .catch(() => setAi(null));
+  }, []);
+  const logout = async () => {
+    await fetch("/api/login", { method: "DELETE" }).catch(() => null);
+    setAi((a) => (a ? { ...a, authed: false } : a));
+  };
   const [msg, setMsg] = useState("");
 
   const doExport = () => {
@@ -69,8 +84,12 @@ export function ProgressView() {
       </div>
 
       <Sheet className="mt-6">
-        <SheetTitle aside="Beispiel">Deine Fehler</SheetTitle>
-        <p className="mb-2 text-[13px] text-sage">So sieht dein Fehlerprofil aus, sobald die KI deine Texte korrigiert (Schritt 4). Die Themen fließen dann in Wiederholungen und Lesetexte ein.</p>
+        <SheetTitle aside="letzte 30 Tage">Deine Fehler</SheetTitle>
+        <p className="mb-2 text-[13px] text-sage">
+          {mistakeProfile.length
+            ? "Aus dem KI-Feedback zu deinen Antworten. Die häufigsten Themen fließen in neue Texte und deinen Fokus auf „Heute“ ein."
+            : "Noch keine Daten. Sobald die KI deine Antworten korrigiert, siehst du hier, welche Themen dir noch schwerfallen."}
+        </p>
         <ul>
           {mistakeProfile.map((m, i) => (
             <li key={m.label} className={cx("py-3", i < mistakeProfile.length - 1 && "border-b border-line")}>
@@ -134,6 +153,32 @@ export function ProgressView() {
         >
           Abstände zurücksetzen
         </button>
+      </Sheet>
+
+      <Sheet className="mt-3">
+        <SheetTitle>KI-Coach</SheetTitle>
+        <p className="mt-1 text-[14px] text-moss">
+          {ai === null
+            ? "Status wird geprüft …"
+            : !ai.configured
+              ? "Noch nicht eingerichtet – in Vercel fehlen der API-Schlüssel oder das Passwort."
+              : ai.authed
+                ? "Eingerichtet und angemeldet. Korrekturen und neue Texte funktionieren."
+                : "Eingerichtet – bitte einmal anmelden."}
+        </p>
+        {ai?.configured && (
+          <div className="mt-3">
+            {ai.authed ? (
+              <Button variant="quiet" onClick={logout} className="w-full">
+                Abmelden
+              </Button>
+            ) : (
+              <Link href="/login?next=/fortschritt" className="bg-lime-grad shadow-lime inline-flex min-h-12 w-full items-center justify-center rounded-full text-[15px] font-semibold">
+                Anmelden →
+              </Link>
+            )}
+          </div>
+        )}
       </Sheet>
 
       <Sheet className="mt-3">

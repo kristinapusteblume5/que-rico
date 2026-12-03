@@ -39,6 +39,7 @@ export interface Token {
   pos: PartOfSpeech;
   context: string; // Erklärung im konkreten Satz
   example?: string;
+  exampleDe?: string;
   isNew?: boolean;
   region?: Region;
   regionNote?: string;

@@ -11,6 +11,7 @@ export function useRecorder() {
   const [state, setState] = useState<RecState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [url, setUrl] = useState<string | null>(null);
+  const [blob, setBlob] = useState<Blob | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -32,10 +33,11 @@ export function useRecorder() {
       mr.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       mr.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks.current, { type: mr.mimeType || "audio/webm" });
+        const b = new Blob(chunks.current, { type: mr.mimeType || "audio/webm" });
+        setBlob(b);
         setUrl((old) => {
           if (old) URL.revokeObjectURL(old);
-          return URL.createObjectURL(blob);
+          return URL.createObjectURL(b);
         });
         setState("done");
       };
@@ -44,7 +46,16 @@ export function useRecorder() {
       setSeconds(0);
       setState("recording");
       clear();
-      timer.current = setInterval(() => setSeconds((s) => s + 1), 1000);
+      timer.current = setInterval(() => {
+        setSeconds((s) => {
+          // nach 2 Minuten automatisch stoppen (Größe für die Transkription)
+          if (s + 1 >= 120 && rec.current?.state === "recording") {
+            clear();
+            rec.current.stop();
+          }
+          return s + 1;
+        });
+      }, 1000);
     } catch {
       setState("denied");
     }
@@ -62,12 +73,13 @@ export function useRecorder() {
       return null;
     });
     setSeconds(0);
+    setBlob(null);
     setState("idle");
   }, [stop]);
 
   useEffect(() => () => clear(), []);
 
-  return { state, seconds, url, start, stop, reset };
+  return { state, seconds, url, blob, start, stop, reset };
 }
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

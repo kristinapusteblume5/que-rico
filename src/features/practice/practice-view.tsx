@@ -2,36 +2,78 @@
 
 import { useState } from "react";
 import { Hills } from "@/components/hills";
-import { Button, ButtonLink, cx, Highlight, Icon, Orb } from "@/components/ui";
+import { Button, ButtonLink, cx, Icon } from "@/components/ui";
+import { AiNotice } from "@/components/ai-notice";
+import { transcribeAudio } from "@/lib/ai/client";
+import type { AiError, FeedbackResult } from "@/lib/ai/types";
+import { logActivity, mistakeStats } from "@/lib/progress";
 import { naturalVersion, practicePrompts, sampleAnswer, sampleFeedback } from "@/lib/sample-data";
-import { logActivity } from "@/lib/progress";
-import { speak } from "@/lib/speak";
 import { useProgress } from "@/lib/store";
+import { FeedbackError, FeedbackPanel, useFeedback } from "./feedback-panel";
+
+/** Beispiel für Sprachaufnahmen, solange es noch keine Transkription gibt. */
+const EXAMPLE: FeedbackResult = {
+  overall: "Gut verständlich und lebendig erzählt. Zwei Stellen lohnen sich:",
+  items: sampleFeedback
+    .filter((f) => f.category !== "Korrekt")
+    .map((f) => ({ ...f, topic: f.topic ?? "", category: f.category as Exclude<typeof f.category, "Korrekt"> })),
+  natural: naturalVersion,
+  correct: ["„Es muy tranquilo“ (Charakter → ser) und „estoy feliz“ (Gefühl → estar)."],
+};
 import { mmss, useRecorder } from "./use-recorder";
+import { useSpeechRecognition, useSpeechSupported } from "./use-speech-recognition";
+import { useNaturalVoice } from "@/lib/speak";
 
 export function PracticeView() {
   const [pi, setPi] = useState(0);
   const [mode, setMode] = useState<"speak" | "write">("speak");
   const [text, setText] = useState("");
-  const [feedback, setFeedback] = useState(false);
+  const [example, setExample] = useState(false);
   const rec = useRecorder();
-  const { update } = useProgress();
-  const showFeedback = () => {
-    setFeedback(true);
-    update((p) => logActivity(p, "speak"));
-  };
+  const { progress, update } = useProgress();
+  const fb = useFeedback("speak");
   const prompt = practicePrompts[pi];
+  const focus = mistakeStats(progress).find((m) => m.label !== m.category)?.label;
 
   const choose = (i: number) => {
     setPi(i);
-    setFeedback(false);
+    setExample(false);
+    fb.reset();
     setText("");
     rec.reset();
+    setTranscript(null);
+    setSttError(null);
+    sr.reset();
   };
-
-  const corrections = sampleFeedback.filter((f) => f.category !== "Korrekt" && f.category !== "Alternative");
-  const hints = sampleFeedback.filter((f) => f.category === "Alternative");
-  const correct = sampleFeedback.filter((f) => f.category === "Korrekt");
+  const showExample = () => {
+    setExample(true);
+    update((p) => logActivity(p, "speak"));
+  };
+  const [transcript, setTranscript] = useState<string | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [sttError, setSttError] = useState<AiError | null>(null);
+  const runTranscribe = async () => {
+    if (!rec.blob) return;
+    setTranscribing(true);
+    setSttError(null);
+    const r = await transcribeAudio(rec.blob);
+    setTranscribing(false);
+    if (!r.ok) return setSttError(r.error);
+    setTranscript(r.data.text);
+  };
+  const naturalAvailable = useNaturalVoice();
+  const speechSupported = useSpeechSupported();
+  const sr = useSpeechRecognition();
+  // Ohne OpenAI: kostenlose Spracherkennung des Browsers, falls vorhanden
+  const useBrowser = !naturalAvailable && speechSupported;
+  const again = () => {
+    sr.reset();
+    setExample(false);
+    fb.reset();
+    rec.reset();
+    setTranscript(null);
+    setSttError(null);
+  };
 
   return (
     <div className="fade-in">
@@ -74,7 +116,57 @@ export function PracticeView() {
         <p className="mt-2 text-[14px] text-moss">{prompt.hintDe}</p>
       </div>
 
-      {mode === "speak" ? (
+      {mode === "speak" && useBrowser ? (
+        <div className="mx-5 mt-4">
+          <div className="relative h-[170px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
+            <Hills variant="b" className={cx("absolute inset-0 h-full w-full transition-transform duration-700", sr.state === "listening" && "scale-[1.04]")} />
+            <span className="absolute left-1/2 top-3.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/85 px-3 py-1 text-[12px] font-semibold">
+              {sr.state === "listening" ? "Ich höre zu …" : sr.state === "done" ? "Fertig – prüf den Text" : "Bereit"}
+            </span>
+          </div>
+          <div className="relative -mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={() => (sr.state === "listening" ? sr.stop() : (fb.reset(), sr.start()))}
+              aria-label={sr.state === "listening" ? "Zuhören beenden" : "Sprechen starten"}
+              className={cx(
+                "inline-flex min-h-14 items-center gap-2.5 rounded-full py-2 pl-2 pr-6 text-[15px] font-bold shadow-[0_10px_24px_#1e3a2626]",
+                sr.state === "listening" ? "bg-forest text-lime" : "bg-lime-grad",
+              )}
+            >
+              <span className={cx("grid h-[38px] w-[38px] place-items-center rounded-full", sr.state === "listening" ? "pulse bg-lime text-forest" : "bg-forest text-lime")}>
+                <Icon name={sr.state === "listening" ? "stop" : "mic"} size={18} stroke={2} />
+              </span>
+              {sr.state === "listening" ? "Fertig" : sr.state === "done" ? "Nochmal sprechen" : "Tippen und losreden"}
+            </button>
+          </div>
+          {(sr.state === "listening" || sr.text) && (
+            <div className="mt-4">
+              <label htmlFor="sr-text" className="mb-1.5 block text-[12px] font-bold text-sage">
+                {sr.state === "listening" ? "Live mitgeschrieben" : "Das habe ich verstanden – korrigier es, falls ich mich verhört habe"}
+              </label>
+              <textarea
+                id="sr-text"
+                rows={3}
+                lang="es"
+                readOnly={sr.state === "listening"}
+                value={sr.state === "listening" ? `${sr.text} ${sr.interim}`.trim() : sr.text}
+                onChange={(e) => sr.setText(e.target.value)}
+                className="w-full resize-none rounded-[22px] bg-paper px-4 py-3 font-serif text-[20px] leading-snug outline-none focus:ring-2 focus:ring-forest"
+              />
+            </div>
+          )}
+          {sr.state === "done" && (
+            <Button onClick={() => fb.run({ task: prompt.prompt, answer: sr.text, focus })} disabled={!sr.text.trim() || fb.busy} className="mt-3 w-full">
+              {fb.busy ? "Die KI liest mit …" : "Feedback holen →"}
+            </Button>
+          )}
+          {sr.state === "denied" && <p className="mt-3 text-center text-[13px] text-clay-ink">Kein Mikrofon-Zugriff. Erlaube ihn in den Einstellungen deines Browsers.</p>}
+          {sr.state === "error" && <p className="mt-3 text-center text-[13px] text-clay-ink">Die Spracherkennung hat nicht geklappt. Versuch es nochmal oder schreib deine Antwort.</p>}
+          <FeedbackError error={fb.error} />
+          <p className="mt-3 text-center text-[12px] text-sage">Kostenlose Spracherkennung deines Geräts. Dabei werden kleine Fehler manchmal automatisch geglättet.</p>
+        </div>
+      ) : mode === "speak" ? (
         <>
           <div className="relative mx-5 mt-4 h-[170px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
             <Hills variant="b" className={cx("absolute inset-0 h-full w-full transition-transform duration-700", rec.state === "recording" && "scale-[1.04]")} />
@@ -102,12 +194,41 @@ export function PracticeView() {
             {rec.state === "denied" && <p className="text-clay-ink">Kein Mikrofon-Zugriff. Erlaube ihn in den Browser-Einstellungen.</p>}
             {rec.state === "unsupported" && <p className="text-clay-ink">Dieser Browser kann keine Aufnahmen machen.</p>}
             {rec.state === "done" && rec.url && (
-              <div className="space-y-3">
+              <div className="space-y-3 text-left">
                 <audio controls src={rec.url} className="w-full" />
-                <p>Die Transkription deiner Aufnahme kommt in Schritt 5. Bis dahin zeigt das Feedback ein Beispiel.</p>
-                <Button onClick={showFeedback} className="w-full">
-                  Feedback ansehen →
-                </Button>
+                {transcript === null ? (
+                  <Button onClick={runTranscribe} disabled={transcribing} className="w-full">
+                    {transcribing ? "Ich höre zu …" : "Auswerten →"}
+                  </Button>
+                ) : (
+                  <>
+                    <label htmlFor="transcript" className="block text-[12px] font-bold text-sage">
+                      Das habe ich verstanden – du kannst es korrigieren, falls ich mich verhört habe
+                    </label>
+                    <textarea
+                      id="transcript"
+                      rows={3}
+                      lang="es"
+                      value={transcript}
+                      onChange={(e) => setTranscript(e.target.value)}
+                      className="w-full resize-none rounded-[22px] bg-paper px-4 py-3 font-serif text-[20px] leading-snug text-forest outline-none focus:ring-2 focus:ring-forest"
+                    />
+                    <Button onClick={() => fb.run({ task: prompt.prompt, answer: transcript, focus })} disabled={!transcript.trim() || fb.busy} className="w-full">
+                      {fb.busy ? "Die KI liest mit …" : "Feedback holen →"}
+                    </Button>
+                    <FeedbackError error={fb.error} />
+                  </>
+                )}
+                {sttError && (
+                  <>
+                    <AiNotice error={sttError} />
+                    {sttError === "not-configured" && (
+                      <Button variant="quiet" onClick={showExample} className="w-full">
+                        Beispiel-Feedback ansehen
+                      </Button>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -130,74 +251,19 @@ export function PracticeView() {
             <Button variant="quiet" onClick={() => setText(sampleAnswer)} className="px-4">
               Beispiel
             </Button>
-            <Button onClick={showFeedback} disabled={!text.trim()} className="flex-1">
-              Feedback holen →
+            <Button onClick={() => fb.run({ task: prompt.prompt, answer: text, focus })} disabled={!text.trim() || fb.busy} className="flex-1">
+              {fb.busy ? "Die KI liest mit …" : "Feedback holen →"}
             </Button>
           </div>
+          <FeedbackError error={fb.error} />
         </div>
       )}
 
-      {feedback && (
-        <section className="fade-in mx-3 mt-5 rounded-[34px] bg-paper px-5 py-5">
-          <p className="mb-2 rounded-2xl bg-mist px-3.5 py-2.5 text-[12px] text-moss">
-            Beispiel-Feedback: So wird die KI-Korrektur aussehen. Echte Korrekturen deiner Antworten kommen in Schritt 4.
-          </p>
-          <p className="text-[12px] font-bold text-sage">Deine Antwort</p>
-          <p className="mb-4 font-serif text-[21px] leading-snug">{sampleAnswer}</p>
-
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[28px] italic">Feedback</h2>
-            <span className="text-[13px] text-sage">
-              {corrections.length} Korrekturen · {hints.length} Hinweis
-            </span>
-          </div>
-          <p className="text-[14px] text-moss">Gut verständlich und lebendig erzählt.</p>
-
-          <ul className="mt-1">
-            {[...corrections, ...hints].map((f, i, arr) => (
-              <li key={i} className={cx("flex gap-3.5 py-3.5", i < arr.length - 1 && "border-b border-line")}>
-                <Orb tone={f.category === "Alternative" ? "blue" : "clay"} size={36} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold text-sage">
-                    {f.category === "Alternative" ? "Hinweis · kein Fehler" : f.category}
-                    {f.topic ? ` · ${f.topic}` : ""}
-                  </p>
-                  <p className="mt-0.5 text-[16px]">
-                    <span className={f.category === "Alternative" ? "" : "text-clay-ink line-through"}>{diffPart(f.original, f.corrected).from}</span> →{" "}
-                    <strong className="font-semibold">{diffPart(f.original, f.corrected).to}</strong>
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-sage">{f.explanation}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-2 rounded-[26px] bg-gradient-to-br from-[#eef8b8] to-leaf px-4 py-4">
-            <p className="text-[12px] font-bold text-moss">So klingt es natürlich</p>
-            <p className="font-serif text-[22px] leading-snug">{naturalVersion}</p>
-            <button type="button" onClick={() => speak(naturalVersion)} className="mt-2.5 inline-flex min-h-11 items-center gap-2 rounded-full bg-forest py-1 pl-1.5 pr-4 text-[14px] font-semibold text-lime">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-lime text-forest">
-                <Icon name="play" size={12} />
-              </span>
-              Anhören
-            </button>
-          </div>
-
-          {correct.map((c, i) => (
-            <p key={i} className="mt-3.5 text-[13px] text-sage">
-              <Highlight>Richtig</Highlight> {c.explanation.replace(/^Richtig!\s*/, "")}
-            </p>
-          ))}
-
+      {(example || fb.result) && (
+        <section className="mx-3 mt-5 rounded-[34px] bg-paper px-5 py-5">
+          <FeedbackPanel answer={example ? sampleAnswer : mode === "speak" ? (useBrowser ? sr.text : transcript ?? "") : text} result={example ? EXAMPLE : fb.result!} example={example} />
           <div className="mt-4 flex gap-2.5">
-            <Button
-              variant="quiet"
-              className="flex-1"
-              onClick={() => {
-                setFeedback(false);
-                rec.reset();
-              }}
-            >
+            <Button variant="quiet" className="flex-1" onClick={again}>
               Nochmal
             </Button>
             <ButtonLink href="/" className="flex-1">
@@ -208,18 +274,4 @@ export function PracticeView() {
       )}
     </div>
   );
-}
-
-/** Zeigt nur den geänderten Teil zweier Sätze (gemeinsamer Anfang und Ende werden abgeschnitten). */
-function diffPart(a: string, b: string) {
-  if (a === b) return { from: a, to: b };
-  const wa = a.split(" ");
-  const wb = b.split(" ");
-  let s = 0;
-  while (s < wa.length && s < wb.length && wa[s] === wb[s]) s++;
-  let e = 0;
-  while (e < wa.length - s && e < wb.length - s && wa[wa.length - 1 - e] === wb[wb.length - 1 - e]) e++;
-  const from = wa.slice(s, wa.length - e).join(" ");
-  const to = wb.slice(s, wb.length - e).join(" ");
-  return { from: from || a, to: to || b };
 }

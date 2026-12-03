@@ -176,7 +176,7 @@ export function VocabView() {
           <>
             <div className="flex items-center gap-3 pr-12">
               <h2 className="text-[40px] leading-none">{open.es}</h2>
-              <button type="button" aria-label="Aussprache anhören" onClick={() => speak(open.es.replace(/^(el|la) /, ""), { rate: 0.85 })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-lime">
+              <button type="button" aria-label="Aussprache anhören" onClick={() => speak(open.es.replace(/^(el|la) /, ""), { speed: 0.9 })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-lime">
                 <Icon name="sound" size={17} stroke={1.9} />
               </button>
             </div>

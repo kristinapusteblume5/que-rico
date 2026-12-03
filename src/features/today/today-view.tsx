@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Hills } from "@/components/hills";
 import { cx, Icon, Orb, RoundLink, Sheet, SheetTitle } from "@/components/ui";
-import { dueToday, todaysArticle, todaysNewWords } from "@/lib/learning";
-import { dayKey, week } from "@/lib/progress";
+import { articleHref, dueToday, todaysArticle, todaysNewWords } from "@/lib/learning";
+import { dayKey, mistakeStats, week } from "@/lib/progress";
 import { user } from "@/lib/sample-data";
 import { useProgress } from "@/lib/store";
 
@@ -30,6 +30,7 @@ export function TodayView() {
   const freshDone = fresh.filter((v) => progress.srs[v.id]).length;
   const due = dueToday(progress).length;
   // Das Datum erst nach dem Laden auf dem Gerät auswerten (sonst passt die vorgerenderte Seite nicht)
+  const focus = mistakeStats(progress)[0];
   const days = week(progress).map((d) => (ready ? d : { ...d, today: false, done: false }));
   const steps: Step[] = [
     {
@@ -59,7 +60,7 @@ export function TodayView() {
       detail: article.title,
       value: progress.read[article.slug] ? "✓" : String(article.minutes),
       unit: progress.read[article.slug] ? "gelesen" : "Min.",
-      href: `/lesen/${article.slug}`,
+      href: articleHref(progress, article),
       tone: "green",
       minutes: article.minutes,
       done: !!progress.read[article.slug],
@@ -82,7 +83,7 @@ export function TodayView() {
         </h1>
       </div>
 
-      <Link href={`/lesen/${article.slug}`} className="relative mx-5 mt-5 block h-[210px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
+      <Link href={articleHref(progress, article)} className="relative mx-5 mt-5 block h-[210px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
         <Hills className="absolute inset-0 h-full w-full" />
         <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pl-1.5 pr-4 text-[13px] font-semibold backdrop-blur">
           <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-forest text-lime">
@@ -140,10 +141,19 @@ export function TodayView() {
 
       <Sheet className="mt-3 rounded-[28px]">
         <p className="text-[12px] font-bold text-sage">Dein Fokus</p>
-        <p className="font-serif text-[24px] leading-tight">Ser und Estar</p>
-        <p className="mt-1.5 text-[14px] text-moss">
-          Bei Ortsangaben rutscht dir noch oft <em>ser</em> durch. Heute steckt es im Text und in deiner Sprechaufgabe.
-        </p>
+        {focus ? (
+          <>
+            <p className="font-serif text-[24px] leading-tight">{focus.label}</p>
+            <p className="mt-1.5 text-[14px] text-moss">
+              {focus.count}× in den letzten 30 Tagen – zuletzt: <em>{focus.example}</em>. Neue Texte üben das gezielt.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="font-serif text-[24px] leading-tight">Ser und Estar</p>
+            <p className="mt-1.5 text-[14px] text-moss">Dein aktuelles Grammatikthema. Sobald die KI deine Antworten korrigiert, zeigt dir dieser Platz, wo du am meisten übst.</p>
+          </>
+        )}
       </Sheet>
 
       <Sheet className="mt-3 rounded-[28px] py-4">

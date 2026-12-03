@@ -3,7 +3,7 @@
 // bleibt diese Struktur gleich – nur der Speicherort ändert sich.
 
 import { DEFAULT_INTERVALS, review, type SrsState } from "./srs.ts";
-import type { SrsResult, Vocab } from "./types.ts";
+import type { Article, MistakeCategory, SrsResult, Vocab } from "./types.ts";
 
 export type Activity = "read" | "review" | "grammar" | "speak";
 
@@ -23,6 +23,16 @@ export interface Progress {
   packs: Record<string, { pace: number; since: string }>;
   settings: { intervals: number[]; share: number };
   log: Record<string, Activity[]>; // Datum → erledigte Aktivitäten
+  mistakes: MistakeEntry[]; // aus dem KI-Feedback, für das Fehlerprofil
+  generated: Article[]; // von der KI geschriebene Texte
+}
+
+export interface MistakeEntry {
+  date: string; // YYYY-MM-DD
+  category: MistakeCategory;
+  topic: string;
+  original: string;
+  corrected: string;
 }
 
 export const emptyProgress = (): Progress => ({
@@ -33,6 +43,8 @@ export const emptyProgress = (): Progress => ({
   packs: {},
   settings: { intervals: [...DEFAULT_INTERVALS], share: 1 },
   log: {},
+  mistakes: [],
+  generated: [],
 });
 
 /** Lokales Datum als YYYY-MM-DD (nicht UTC – sonst springt der Tag um Mitternacht falsch). */
@@ -119,4 +131,48 @@ export function parseProgress(raw: string | null): Progress {
   } catch {
     return emptyProgress();
   }
+}
+
+/** Fehler aus einem Feedback speichern (Hinweise ohne Fehler zählen nicht). Höchstens 500 behalten. */
+export function addMistakes(p: Progress, items: { category: string; topic: string; original: string; corrected: string }[], now = new Date()): Progress {
+  const date = dayKey(now);
+  const fresh = items
+    .filter((i) => i.category !== "Alternative")
+    .map((i) => ({ date, category: i.category as MistakeCategory, topic: i.topic, original: i.original, corrected: i.corrected }));
+  if (!fresh.length) return p;
+  return { ...p, mistakes: [...p.mistakes, ...fresh].slice(-500) };
+}
+
+export interface MistakeStat {
+  label: string;
+  category: MistakeCategory;
+  count: number;
+  trend: "weniger" | "gleich" | "mehr";
+  example: string;
+}
+
+/** Häufigste Fehler der letzten `days` Tage, gruppiert nach Grammatikthema (sonst Kategorie). */
+export function mistakeStats(p: Progress, now = new Date(), days = 30): MistakeStat[] {
+  const day = 86400000;
+  const since = dayKey(new Date(now.getTime() - days * day));
+  const mid = dayKey(new Date(now.getTime() - (days / 2) * day));
+  const groups = new Map<string, { category: MistakeCategory; recent: number; older: number; last: MistakeEntry }>();
+  for (const m of p.mistakes) {
+    if (m.date < since) continue;
+    const label = m.topic || m.category;
+    const g = groups.get(label) ?? { category: m.category, recent: 0, older: 0, last: m };
+    if (m.date >= mid) g.recent++;
+    else g.older++;
+    g.last = m;
+    groups.set(label, g);
+  }
+  return [...groups.entries()]
+    .map(([label, g]) => ({
+      label,
+      category: g.category,
+      count: g.recent + g.older,
+      trend: (g.recent > g.older ? "mehr" : g.recent < g.older ? "weniger" : "gleich") as MistakeStat["trend"],
+      example: `${g.last.original} → ${g.last.corrected}`,
+    }))
+    .sort((a, b) => b.count - a.count);
 }

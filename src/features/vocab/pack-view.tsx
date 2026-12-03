@@ -106,7 +106,7 @@ export function PackView({ pack }: { pack: VocabPack }) {
         <ul>
           {pack.words.map((w, i) => (
             <li key={w.es} className={i < pack.words.length - 1 ? "border-b border-line" : ""}>
-              <button type="button" onClick={() => speak(w.ex, { rate: 0.85 })} className="flex w-full items-start gap-3.5 py-3 text-left">
+              <button type="button" onClick={() => speak(w.ex, { speed: 0.9 })} className="flex w-full items-start gap-3.5 py-3 text-left">
                 <span className="mt-1">
                   <Orb tone={learnedIds.has(`pack:${pack.id}:${i}`) ? "green" : pack.tone} size={30} />
                 </span>

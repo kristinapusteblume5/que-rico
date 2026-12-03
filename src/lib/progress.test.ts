@@ -73,3 +73,20 @@ test("aktives Paket bringt sein Tempo an neuen Wörtern", () => {
   const p = { ...emptyProgress(), packs: { "en-el-cafe": { pace: 3, since: "2026-12-03" } } };
   assert.equal(todaysNewWords(p, now).filter((v) => v.id.startsWith("pack:")).length, 3);
 });
+
+import { addMistakes, mistakeStats } from "./progress.ts";
+
+test("Fehlerprofil: Alternativen zählen nicht, Gruppierung nach Thema", () => {
+  let p = emptyProgress();
+  p = addMistakes(p, [
+    { category: "Grammatik", topic: "Ser und Estar", original: "es en", corrected: "está en" },
+    { category: "Alternative", topic: "", original: "por", corrected: "durante" },
+    { category: "Rechtschreibung", topic: "", original: "despues", corrected: "después" },
+  ], now);
+  p = addMistakes(p, [{ category: "Grammatik", topic: "Ser und Estar", original: "soy cansada", corrected: "estoy cansada" }], now);
+  const s = mistakeStats(p, now);
+  assert.equal(p.mistakes.length, 3);
+  assert.equal(s[0].label, "Ser und Estar");
+  assert.equal(s[0].count, 2);
+  assert.equal(s[1].label, "Rechtschreibung");
+});
