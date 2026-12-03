@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Kein cacheComponents: Viele Ansichten rechnen mit dem heutigen Datum und dem Lernstand auf dem Gerät.
   turbopack: {
     rules: {
       "*.css": {

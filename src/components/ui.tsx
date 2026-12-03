@@ -112,9 +112,21 @@ export function Button({ variant = "lime", className, ...rest }: { variant?: Btn
   return <button type="button" className={cx(btnCls(variant), className)} {...rest} />;
 }
 
-export function ButtonLink({ variant = "lime", className, href, children }: { variant?: BtnVariant; className?: string; href: string; children: ReactNode }) {
+export function ButtonLink({
+  variant = "lime",
+  className,
+  href,
+  children,
+  onClick,
+}: {
+  variant?: BtnVariant;
+  className?: string;
+  href: string;
+  children: ReactNode;
+  onClick?: () => void;
+}) {
   return (
-    <Link href={href} className={cx(btnCls(variant), className)}>
+    <Link href={href} onClick={onClick} className={cx(btnCls(variant), className)}>
       {children}
     </Link>
   );

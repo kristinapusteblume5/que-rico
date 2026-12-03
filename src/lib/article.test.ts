@@ -16,3 +16,24 @@ test("Segmente passen zu den Positionen im Vorlesetext", () => {
   assert.equal(mudo.text, "mudó");
   assert.equal(segmentAt(segs, text.indexOf("lluvia"))?.key, "lluvia");
 });
+
+import { articles, packs } from "./sample-data.ts";
+
+test("alle Beispieltexte: jedes markierte Wort hat eine Annotation", () => {
+  for (const a of articles) {
+    const segs = segmentParagraphs(a.paragraphs);
+    const text = speechText(a.paragraphs);
+    for (const para of segs)
+      for (const s of para) {
+        if (s.key) assert.ok(a.tokens[s.key], `${a.slug}: fehlende Annotation „${s.key}“`);
+        assert.equal(text.slice(s.start, s.start + s.text.length), s.text);
+      }
+    assert.ok(a.questions.length >= 3, `${a.slug}: zu wenige Fragen`);
+  }
+  assert.equal(new Set(articles.map((a) => a.slug)).size, articles.length);
+});
+
+test("Vokabelpakete haben eindeutige IDs und Beispielsätze", () => {
+  for (const p of packs) for (const w of p.words) assert.ok(w.ex && w.exDe, `${p.id}: ${w.es}`);
+  assert.equal(new Set(packs.map((p) => p.id)).size, packs.length);
+});

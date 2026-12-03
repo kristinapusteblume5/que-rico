@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BottomSheet, ButtonLink, cx, Highlight, Icon, Orb, Sheet, SheetTitle } from "@/components/ui";
-import { collection, packs, reviewStats, verbs } from "@/lib/sample-data";
+import { allVocab, dueToday, packLearned, todaysNewWords } from "@/lib/learning";
+import { stateOf } from "@/lib/progress";
+import { collection, packs, verbs } from "@/lib/sample-data";
+import { useProgress } from "@/lib/store";
 import { speak } from "@/lib/speak";
 import type { Vocab } from "@/lib/types";
 import { VerbCard } from "./verb-card";
@@ -17,7 +20,7 @@ const filters: [Filter, string][] = [
   ["sicher", "Sicher"],
 ];
 
-const stageOf = (v: Vocab): Exclude<Filter, "alle"> => (v.stage === 0 ? "neu" : v.stage < 4 ? "lernen" : "sicher");
+const stageName = (stage: number, isNew: boolean): Exclude<Filter, "alle"> => (isNew ? "neu" : stage < 4 ? "lernen" : "sicher");
 const stageLabel = { neu: "neu", lernen: "im Lernen", sicher: "sicher" };
 const stageTone = { neu: "lime", lernen: "green", sicher: "blue" } as const;
 
@@ -32,10 +35,17 @@ export function VocabView() {
   const [open, setOpen] = useState<Vocab | null>(() => (initial ? collection.find((c) => c.verb === initial) ?? null : null));
   const [verbOnly, setVerbOnly] = useState<string | null>(() => (initial && !collection.some((c) => c.verb === initial) ? initial : null));
 
-  const list = useMemo(
-    () => collection.filter((v) => (filter === "alle" || stageOf(v) === filter) && (!q || strip(v.es + " " + v.de).includes(strip(q)))),
-    [q, filter],
-  );
+  const { progress, update } = useProgress();
+  const words = useMemo(() => allVocab(progress), [progress]);
+  const stageOf = (v: Vocab) => {
+    const s = stateOf(progress, v);
+    return stageName(s.stage, s.isNew);
+  };
+  const due = dueToday(progress).length;
+  const fresh = todaysNewWords(progress).filter((v) => !progress.srs[v.id]).length;
+  const counts = { neu: 0, lernen: 0, sicher: 0 };
+  words.forEach((v) => counts[stageOf(v)]++);
+  const list = words.filter((v) => (filter === "alle" || stageOf(v) === filter) && (!q || strip(v.es + " " + v.de).includes(strip(q))));
 
   const verb = open?.verb ? verbs[open.verb] : verbOnly ? verbs[verbOnly] : undefined;
 
@@ -48,18 +58,24 @@ export function VocabView() {
 
       <section className="mx-5 mt-6 rounded-[32px] bg-forest p-5 text-paper">
         <p className="text-[13px] text-[#c9d6cd]">Heute fällig</p>
-        <p className="font-serif text-[64px] leading-none text-lime">{reviewStats.due}</p>
-        <p className="mt-1 text-[14px] text-[#c9d6cd]">Wörter – gemischt: verstehen, selbst eingeben, Lücken, Verbformen, eigene Sätze.</p>
-        <ButtonLink href="/vokabeln/wiederholen" className="mt-4 w-full">
-          Wiederholung starten →
-        </ButtonLink>
+        <p className="font-serif text-[64px] leading-none text-lime">{due + fresh}</p>
+        <p className="mt-1 text-[14px] text-[#c9d6cd]">
+          {due + fresh === 0
+            ? "Alles erledigt – morgen geht’s weiter."
+            : `${due} zum Wiederholen, ${fresh} neue – gemischt: verstehen, selbst eingeben, Lücken, Verbformen, eigene Sätze.`}
+        </p>
+        {due + fresh > 0 && (
+          <ButtonLink href="/vokabeln/wiederholen" className="mt-4 w-full">
+            Wiederholung starten →
+          </ButtonLink>
+        )}
       </section>
 
       <div className="mx-5 mt-3 grid grid-cols-3 gap-2.5">
         {[
-          ["Neu", reviewStats.newToday],
-          ["Im Lernen", reviewStats.learning],
-          ["Sicher", reviewStats.solid],
+          ["Neu", counts.neu],
+          ["Im Lernen", counts.lernen],
+          ["Sicher", counts.sicher],
         ].map(([l, n]) => (
           <div key={l} className="rounded-[20px] bg-paper px-3.5 py-2.5">
             <p className="text-[11px] font-bold text-sage">{l}</p>
@@ -86,7 +102,13 @@ export function VocabView() {
                 <span>
                   {p.words.length} Wörter · {p.level}
                 </span>
-                {p.learned ? <span className="rounded-full bg-lime px-2 py-0.5 font-semibold text-forest">läuft</span> : <Icon name="chevron" size={16} />}
+                {progress.packs[p.id] ? (
+                  <span className="rounded-full bg-lime px-2 py-0.5 font-semibold text-forest">
+                    {packLearned(progress, p)}/{p.words.length}
+                  </span>
+                ) : (
+                  <Icon name="chevron" size={16} />
+                )}
               </span>
             </Link>
           </li>
@@ -94,7 +116,7 @@ export function VocabView() {
       </ul>
 
       <Sheet className="mt-5">
-        <SheetTitle aside={`${collection.length} Einträge`}>Sammlung</SheetTitle>
+        <SheetTitle aside={`${words.length} Einträge`}>Sammlung</SheetTitle>
         <label className="relative mt-2 block">
           <span className="sr-only">Suchen</span>
           <Icon name="search" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sage" />
@@ -168,6 +190,19 @@ export function VocabView() {
             </div>
             {open.more && <p className="mt-3 text-[14px] text-moss">Auch: {open.more.join(" · ")}</p>}
             {open.sourceText && <p className="mt-2 text-[12px] text-sage">Aus: {open.sourceText}</p>}
+            {open.id.startsWith("tok:") && (
+              <button
+                type="button"
+                onClick={() => {
+                  const id = open.id;
+                  update((p) => ({ ...p, added: p.added.filter((v) => v.id !== id) }));
+                  setOpen(null);
+                }}
+                className="mt-3 min-h-10 text-[13px] font-semibold text-clay-ink"
+              >
+                Aus der Sammlung entfernen
+              </button>
+            )}
           </>
         )}
         {verb && <div className={open ? "mt-4" : "pr-12"}><VerbCard verb={verb} /></div>}

@@ -4,7 +4,9 @@ import { useState } from "react";
 import { Hills } from "@/components/hills";
 import { Button, ButtonLink, cx, Highlight, Icon, Orb } from "@/components/ui";
 import { naturalVersion, practicePrompts, sampleAnswer, sampleFeedback } from "@/lib/sample-data";
+import { logActivity } from "@/lib/progress";
 import { speak } from "@/lib/speak";
+import { useProgress } from "@/lib/store";
 import { mmss, useRecorder } from "./use-recorder";
 
 export function PracticeView() {
@@ -13,6 +15,11 @@ export function PracticeView() {
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState(false);
   const rec = useRecorder();
+  const { update } = useProgress();
+  const showFeedback = () => {
+    setFeedback(true);
+    update((p) => logActivity(p, "speak"));
+  };
   const prompt = practicePrompts[pi];
 
   const choose = (i: number) => {
@@ -98,7 +105,7 @@ export function PracticeView() {
               <div className="space-y-3">
                 <audio controls src={rec.url} className="w-full" />
                 <p>Die Transkription deiner Aufnahme kommt in Schritt 5. Bis dahin zeigt das Feedback ein Beispiel.</p>
-                <Button onClick={() => setFeedback(true)} className="w-full">
+                <Button onClick={showFeedback} className="w-full">
                   Feedback ansehen →
                 </Button>
               </div>
@@ -123,7 +130,7 @@ export function PracticeView() {
             <Button variant="quiet" onClick={() => setText(sampleAnswer)} className="px-4">
               Beispiel
             </Button>
-            <Button onClick={() => setFeedback(true)} disabled={!text.trim()} className="flex-1">
+            <Button onClick={showFeedback} disabled={!text.trim()} className="flex-1">
               Feedback holen →
             </Button>
           </div>

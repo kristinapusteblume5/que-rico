@@ -5,8 +5,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BottomSheet, Button, ButtonLink, cx, Highlight, Icon, RoundLink } from "@/components/ui";
 import { segmentAt, segmentParagraphs, speechText } from "@/lib/article";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speak";
-import { verbs } from "@/lib/sample-data";
-import type { Article } from "@/lib/types";
+import { shortDate } from "@/lib/format";
+import { markRead, unmarkRead } from "@/lib/progress";
+import { collection, verbs } from "@/lib/sample-data";
+import { useProgress } from "@/lib/store";
+import type { Article, Token, Vocab } from "@/lib/types";
+
+const bare = (s: string) => s.toLowerCase().replace(/^(el|la|los|las) /, "").split(" / ")[0].trim();
 
 const SPEEDS = [
   { label: "1×", rate: 0.95 },
@@ -19,7 +24,30 @@ export function ArticleView({ article }: { article: Article }) {
   const text = useMemo(() => speechText(article.paragraphs), [article]);
 
   const [open, setOpen] = useState<string | null>(null);
-  const [added, setAdded] = useState<Record<string, boolean>>({});
+  const { progress, update } = useProgress();
+  const readOn = progress.read[article.slug];
+
+  const inCollection = (key: string, t: Token) =>
+    progress.added.some((v) => v.id === `tok:${article.slug}:${key}`) || collection.some((v) => bare(v.es) === bare(t.lemma));
+  const toggleWord = (key: string, t: Token) => {
+    const id = `tok:${article.slug}:${key}`;
+    update((p) => {
+      if (p.added.some((v) => v.id === id)) return { ...p, added: p.added.filter((v) => v.id !== id) };
+      const v: Vocab = {
+        id,
+        es: t.lemma,
+        de: t.de,
+        pos: t.pos,
+        exampleEs: t.example ?? "",
+        exampleDe: t.context,
+        region: t.region,
+        regionNote: t.regionNote,
+        stage: 0,
+        sourceText: article.title,
+      };
+      return { ...p, added: [...p.added, v] };
+    });
+  };
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0);
   const [pos, setPos] = useState(-1);
@@ -44,7 +72,7 @@ export function ArticleView({ article }: { article: Article }) {
   };
 
   const active = pos >= 0 ? segmentAt(segs, pos) : undefined;
-  const progress = pos >= 0 ? Math.min(100, Math.round((pos / text.length) * 100)) : 0;
+  const audioPct = pos >= 0 ? Math.min(100, Math.round((pos / text.length) * 100)) : 0;
   const tok = open ? article.tokens[open] : undefined;
 
   return (
@@ -52,7 +80,7 @@ export function ArticleView({ article }: { article: Article }) {
       <div className="flex h-11 items-center justify-between">
         <RoundLink href="/lesen" label="Zurück zum Magazin" icon="back" />
         <span className="font-serif text-[20px] italic">{article.kicker}</span>
-        <span className="rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold">{article.level}</span>
+        <span className={cx("rounded-full px-2.5 py-1 text-[12px] font-semibold", readOn ? "bg-leaf" : "bg-paper")}>{readOn ? `✓ ${shortDate(readOn)}` : article.level}</span>
       </div>
 
       <h1 className="mt-6 text-[40px] leading-[1.02]">{article.title}</h1>
@@ -71,7 +99,7 @@ export function ArticleView({ article }: { article: Article }) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="h-1.5 overflow-hidden rounded-full bg-[#e3e9e6]">
-            <div className="h-1.5 rounded-full bg-gradient-to-r from-[#b9dc86] to-lime-strong transition-[width] duration-300" style={{ width: `${progress}%` }} />
+            <div className="h-1.5 rounded-full bg-gradient-to-r from-[#b9dc86] to-lime-strong transition-[width] duration-300" style={{ width: `${audioPct}%` }} />
           </div>
           <p className="mt-1 text-[12px] text-sage">{playing ? "Lies mit – das aktuelle Wort ist markiert" : "Vorschau-Stimme des Geräts"}</p>
         </div>
@@ -114,6 +142,20 @@ export function ArticleView({ article }: { article: Article }) {
       <p className="mt-3 text-[12px] text-sage">
         Tippe auf ein unterstrichenes Wort. <span className="rounded bg-[#eef8b8] px-1">Hinterlegt</span> = neu heute.
       </p>
+
+      {/* Gelesen */}
+      <div className="mt-5 flex items-center gap-3 rounded-[26px] bg-paper p-2 pl-4">
+        <p className="flex-1 text-[14px] text-moss">{readOn ? `Gelesen am ${shortDate(readOn)}` : "Fertig mit dem Text?"}</p>
+        {readOn ? (
+          <Button variant="quiet" onClick={() => update((p) => unmarkRead(p, article.slug))} className="min-h-11 px-4 text-[14px]">
+            Rückgängig
+          </Button>
+        ) : (
+          <Button onClick={() => update((p) => markRead(p, article.slug))} className="min-h-11 px-5 text-[14px]">
+            <Icon name="check" size={16} stroke={2.2} /> Als gelesen markieren
+          </Button>
+        )}
+      </div>
 
       {/* Fragen */}
       <section className="mt-7 rounded-[32px] bg-paper p-5">
@@ -183,13 +225,13 @@ export function ArticleView({ article }: { article: Article }) {
               )}
             </div>
             <div className="mt-4 flex gap-2.5">
-              <Button
-                variant={added[open] ? "quiet" : "lime"}
-                className={cx("flex-1", added[open] && "bg-leaf")}
-                onClick={() => setAdded((a) => ({ ...a, [open]: !a[open] }))}
-              >
-                {added[open] ? "✓ In deiner Sammlung" : "Zu meinen Vokabeln ↗"}
-              </Button>
+              {inCollection(open, tok) && !progress.added.some((v) => v.id === `tok:${article.slug}:${open}`) ? (
+                <span className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-leaf text-[15px] font-semibold">✓ Schon in deiner Sammlung</span>
+              ) : (
+                <Button variant={inCollection(open, tok) ? "quiet" : "lime"} className={cx("flex-1", inCollection(open, tok) && "bg-leaf")} onClick={() => toggleWord(open, tok)}>
+                  {inCollection(open, tok) ? "✓ In deiner Sammlung" : "Zu meinen Vokabeln ↗"}
+                </Button>
+              )}
               {verbs[open] && (
                 <Link href={`/vokabeln?verb=${encodeURIComponent(open)}`} className="inline-flex min-h-12 items-center rounded-full bg-mist px-5 text-[15px] font-semibold">
                   Verbkarte

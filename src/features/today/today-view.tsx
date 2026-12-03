@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { Hills } from "@/components/hills";
 import { cx, Icon, Orb, RoundLink, Sheet, SheetTitle } from "@/components/ui";
-import { reviewStats, todayArticle, user, weekDays } from "@/lib/sample-data";
+import { dueToday, todaysArticle, todaysNewWords } from "@/lib/learning";
+import { dayKey, week } from "@/lib/progress";
+import { user } from "@/lib/sample-data";
+import { useProgress } from "@/lib/store";
 
 type Step = {
   title: string;
@@ -14,20 +17,57 @@ type Step = {
   href: string;
   tone: "lime" | "green" | "blue" | "clay";
   minutes: number;
-  done?: boolean;
+  done: boolean;
   short: boolean;
 };
 
-const steps: Step[] = [
-  { title: "Neue Wörter", detail: "mudarse, la propina, oler a …", value: "5 / 5", unit: "erledigt", href: "/vokabeln", tone: "green", minutes: 2, done: true, short: false },
-  { title: "Wiederholen", detail: "als Nächstes", value: String(reviewStats.due), unit: "fällig", href: "/vokabeln/wiederholen", tone: "lime", minutes: 4, short: true },
-  { title: "Lesen & hören", detail: todayArticle.title, value: "3", unit: "Min.", href: `/lesen/${todayArticle.slug}`, tone: "green", minutes: 3, short: true },
-  { title: "Ser und Estar", detail: "Grammatik · Stufe 1", value: "3", unit: "Min.", href: "/grammatik/ser-estar", tone: "blue", minutes: 3, short: false },
-  { title: "Selbst sprechen", detail: "Dein Lieblingscafé", value: "3", unit: "Min.", href: "/sprechen", tone: "clay", minutes: 3, short: true },
-];
-
 export function TodayView() {
   const [mode, setMode] = useState<"short" | "full">("full");
+  const { progress, ready } = useProgress();
+  const todayLog = progress.log[dayKey()] ?? [];
+  const article = todaysArticle(progress);
+  const fresh = todaysNewWords(progress);
+  const freshDone = fresh.filter((v) => progress.srs[v.id]).length;
+  const due = dueToday(progress).length;
+  // Das Datum erst nach dem Laden auf dem Gerät auswerten (sonst passt die vorgerenderte Seite nicht)
+  const days = week(progress).map((d) => (ready ? d : { ...d, today: false, done: false }));
+  const steps: Step[] = [
+    {
+      title: "Neue Wörter",
+      detail: fresh.slice(0, 3).map((v) => v.es).join(", ") + (fresh.length > 3 ? " …" : ""),
+      value: `${freshDone} / ${fresh.length}`,
+      unit: freshDone === fresh.length ? "erledigt" : "gelernt",
+      href: "/vokabeln/wiederholen",
+      tone: "green",
+      minutes: 2,
+      done: fresh.length > 0 && freshDone === fresh.length,
+      short: false,
+    },
+    {
+      title: "Wiederholen",
+      detail: due ? "als Nächstes" : "alles wiederholt",
+      value: String(due),
+      unit: "fällig",
+      href: "/vokabeln/wiederholen",
+      tone: "lime",
+      minutes: 4,
+      done: due === 0,
+      short: true,
+    },
+    {
+      title: "Lesen & hören",
+      detail: article.title,
+      value: progress.read[article.slug] ? "✓" : String(article.minutes),
+      unit: progress.read[article.slug] ? "gelesen" : "Min.",
+      href: `/lesen/${article.slug}`,
+      tone: "green",
+      minutes: article.minutes,
+      done: !!progress.read[article.slug],
+      short: true,
+    },
+    { title: "Ser und Estar", detail: "Grammatik · Stufe 1", value: todayLog.includes("grammar") ? "✓" : "3", unit: todayLog.includes("grammar") ? "geübt" : "Min.", href: "/grammatik/ser-estar", tone: "blue", minutes: 3, done: todayLog.includes("grammar"), short: false },
+    { title: "Selbst sprechen", detail: "Dein Lieblingscafé", value: todayLog.includes("speak") ? "✓" : "3", unit: todayLog.includes("speak") ? "geübt" : "Min.", href: "/sprechen", tone: "clay", minutes: 3, done: todayLog.includes("speak"), short: true },
+  ];
   const visible = steps.filter((s) => mode === "full" || s.short);
   const left = visible.filter((s) => !s.done).reduce((a, s) => a + s.minutes, 0);
 
@@ -42,13 +82,13 @@ export function TodayView() {
         </h1>
       </div>
 
-      <Link href={`/lesen/${todayArticle.slug}`} className="relative mx-5 mt-5 block h-[210px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
+      <Link href={`/lesen/${article.slug}`} className="relative mx-5 mt-5 block h-[210px] overflow-hidden rounded-[32px] bg-gradient-to-b from-[#e3ebe9] to-[#d3dde3]">
         <Hills className="absolute inset-0 h-full w-full" />
         <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pl-1.5 pr-4 text-[13px] font-semibold backdrop-blur">
           <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-forest text-lime">
             <Icon name="play" size={13} />
           </span>
-          El café de la esquina · 3 Min.
+          {article.title} · {article.minutes} Min.
         </span>
       </Link>
 
@@ -77,9 +117,15 @@ export function TodayView() {
           {visible.map((s, i) => (
             <li key={s.title}>
               <Link href={s.href} className={cx("flex items-center gap-3.5 py-3", i < visible.length - 1 && "border-b border-line")}>
-                <Orb tone={s.tone} />
+                {s.done ? (
+                  <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-leaf">
+                    <Icon name="check" size={18} stroke={2.2} />
+                  </span>
+                ) : (
+                  <Orb tone={s.tone} />
+                )}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-semibold">{s.title}</span>
+                  <span className={cx("block text-[16px] font-semibold", s.done && "text-moss")}>{s.title}</span>
                   <span className="block truncate text-[12px] text-sage">{s.detail}</span>
                 </span>
                 <span className="text-right">
@@ -103,10 +149,10 @@ export function TodayView() {
       <Sheet className="mt-3 rounded-[28px] py-4">
         <div className="mb-2.5 flex items-baseline justify-between">
           <p className="text-[12px] font-bold text-sage">Diese Woche</p>
-          <span className="text-[12px] text-sage">{weekDays.filter((d) => d.done).length} Lerntage</span>
+          <span className="text-[12px] text-sage">{days.filter((d) => d.done).length === 1 ? "1 Lerntag" : `${days.filter((d) => d.done).length} Lerntage`}</span>
         </div>
         <div className="flex justify-between">
-          {weekDays.map((d, i) => (
+          {days.map((d, i) => (
             <span
               key={i}
               className={cx(

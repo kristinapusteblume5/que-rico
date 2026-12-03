@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ButtonLink, Highlight, Orb, RoundLink } from "@/components/ui";
+import { logActivity } from "@/lib/progress";
 import { serEstarLesson as L } from "@/lib/sample-data";
+import { useProgress } from "@/lib/store";
 
 const md = (s: string) =>
   s.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) =>
@@ -105,6 +107,7 @@ function FlipCard({ card }: { card: Card }) {
 
 export function GrammarLesson() {
   const [text, setText] = useState("");
+  const { update } = useProgress();
   return (
     <div className="fade-in">
       <div className="px-5 pt-5">
@@ -176,7 +179,7 @@ export function GrammarLesson() {
         />
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className="text-[13px] text-[#c9d6cd]">2–3 Sätze reichen.</span>
-          <ButtonLink href="/sprechen">Feedback holen →</ButtonLink>
+          <ButtonLink href="/sprechen" onClick={() => update((p) => logActivity(p, "grammar"))}>Feedback holen →</ButtonLink>
         </div>
       </section>
 

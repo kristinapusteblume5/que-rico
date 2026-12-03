@@ -1,16 +1,42 @@
 "use client";
 
-import { useState } from "react";
-import { cx, RoundLink, Sheet, SheetTitle } from "@/components/ui";
-import { mistakeProfile, reviewStats } from "@/lib/sample-data";
+import { useRef, useState } from "react";
+import { Button, cx, RoundLink, Sheet, SheetTitle } from "@/components/ui";
+import { activeVocabCount, allVocab } from "@/lib/learning";
+import { dayKey } from "@/lib/progress";
+import { articles, mistakeProfile } from "@/lib/sample-data";
 import { DEFAULT_INTERVALS } from "@/lib/srs";
+import { exportProgress, importProgress, useProgress } from "@/lib/store";
 
 const trendText = { weniger: "wird seltener", gleich: "unverändert", mehr: "kommt öfter vor" };
 
 export function ProgressView() {
   const max = Math.max(...mistakeProfile.map((m) => m.count));
-  const [intervals, setIntervals] = useState(DEFAULT_INTERVALS);
-  const [share, setShare] = useState(1);
+  const { progress, update } = useProgress();
+  const { intervals, share } = progress.settings;
+  const setIntervals = (fn: (a: number[]) => number[]) => update((p) => ({ ...p, settings: { ...p.settings, intervals: fn(p.settings.intervals) } }));
+  const setShare = (n: number) => update((p) => ({ ...p, settings: { ...p.settings, share: n } }));
+  const solid = activeVocabCount(progress);
+  const total = allVocab(progress).length;
+  const learnDays = Object.values(progress.log).filter((a) => a.length).length;
+  const readCount = articles.filter((a) => progress.read[a.slug]).length;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState("");
+
+  const doExport = () => {
+    const blob = new Blob([exportProgress()], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `que-rico-lernstand-${dayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setMsg("Sicherung gespeichert.");
+  };
+  const doImport = async (file?: File) => {
+    if (!file) return;
+    const ok = importProgress(await file.text());
+    setMsg(ok ? "Lernstand wiederhergestellt." : "Die Datei konnte nicht gelesen werden.");
+  };
 
   return (
     <div className="fade-in">
@@ -21,20 +47,30 @@ export function ProgressView() {
           <span className="w-11" />
         </div>
         <div className="mt-6 text-center">
-          <p className="text-[14px] text-moss">Aktiver Wortschatz</p>
+          <p className="text-[14px] text-moss">Sicherer Wortschatz</p>
           <p className="font-serif text-[72px] leading-none">
-            {reviewStats.solid}
+            {solid}
             <span className="text-[28px] text-sage"> Wörter</span>
           </p>
-          <p className="mt-1 text-[14px] text-moss">
-            <span className="rounded-full bg-lime px-2.5 py-0.5 font-semibold text-forest">+12 ↗</span> in den letzten 30 Tagen
-          </p>
+          <p className="mt-1 text-[14px] text-moss">von {total} in deiner Sammlung</p>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <div className="rounded-[20px] bg-paper px-4 py-3">
+            <p className="text-[11px] font-bold text-sage">Lerntage</p>
+            <p className="font-serif text-[28px] leading-tight">{learnDays}</p>
+          </div>
+          <div className="rounded-[20px] bg-paper px-4 py-3">
+            <p className="text-[11px] font-bold text-sage">Texte gelesen</p>
+            <p className="font-serif text-[28px] leading-tight">
+              {readCount} <span className="text-[16px] text-sage">/ {articles.length}</span>
+            </p>
+          </div>
         </div>
       </div>
 
       <Sheet className="mt-6">
-        <SheetTitle aside="letzte 30 Tage">Deine Fehler</SheetTitle>
-        <p className="mb-2 text-[13px] text-sage">Diese Themen fließen automatisch in Wiederholungen und Lesetexte ein.</p>
+        <SheetTitle aside="Beispiel">Deine Fehler</SheetTitle>
+        <p className="mb-2 text-[13px] text-sage">So sieht dein Fehlerprofil aus, sobald die KI deine Texte korrigiert (Schritt 4). Die Themen fließen dann in Wiederholungen und Lesetexte ein.</p>
         <ul>
           {mistakeProfile.map((m, i) => (
             <li key={m.label} className={cx("py-3", i < mistakeProfile.length - 1 && "border-b border-line")}>
@@ -62,6 +98,7 @@ export function ProgressView() {
               Stufe {i + 1}
               <input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={365}
                 value={d}
@@ -90,7 +127,34 @@ export function ProgressView() {
 
         <p className="mt-5 text-[14px] font-semibold">Sprachvariante</p>
         <p className="text-[13px] text-sage">Lateinamerika als Basis, Spanien wird gekennzeichnet. vosotros wird gezeigt, aber nicht abgefragt.</p>
-        <p className="mt-4 rounded-2xl bg-mist px-3.5 py-2.5 text-[12px] text-moss">Einstellungen werden ab Schritt 3 gespeichert.</p>
+        <button
+          type="button"
+          onClick={() => update((p) => ({ ...p, settings: { ...p.settings, intervals: [...DEFAULT_INTERVALS] } }))}
+          className="mt-4 min-h-10 text-[13px] font-semibold text-moss underline-offset-2 hover:underline"
+        >
+          Abstände zurücksetzen
+        </button>
+      </Sheet>
+
+      <Sheet className="mt-3">
+        <SheetTitle>Dein Lernstand</SheetTitle>
+        <p className="mt-1 text-[13px] text-sage">
+          Wird auf diesem Gerät gespeichert. Tipp: Installiere die App über „Teilen → Zum Home-Bildschirm“ – dann bleibt alles sicher erhalten. Eine Sicherung kannst du jederzeit herunterladen.
+        </p>
+        <div className="mt-3 flex gap-2.5">
+          <Button variant="quiet" onClick={doExport} className="flex-1 px-3">
+            Sicherung laden
+          </Button>
+          <Button variant="quiet" onClick={() => fileRef.current?.click()} className="flex-1 px-3">
+            Wiederherstellen
+          </Button>
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => doImport(e.target.files?.[0])} />
+        </div>
+        {msg && (
+          <p role="status" className="mt-2 text-[13px] text-moss">
+            {msg}
+          </p>
+        )}
       </Sheet>
     </div>
   );

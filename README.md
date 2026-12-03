@@ -2,7 +2,7 @@
 
 Krissis persönliche Spanisch-Lernapp – ein Magazin mit Sprachcoach und Journal, keine Duolingo-Kopie.
 
-**Stand: Schritt 2 – Design-Prototyp mit Beispieldaten.** Noch ohne Datenbank, Login und KI.
+**Stand: Schritt 3 – Lernstand wird auf dem Gerät gespeichert.** Noch ohne Cloud-Datenbank, Login und KI.
 
 ## Was schon funktioniert
 
@@ -28,11 +28,12 @@ npm run build
 src/app/          Seiten (Heute, Lesen, Vokabeln, Grammatik, Sprechen, Fortschritt)
 src/components/   Designsystem: Buttons, Bottom Sheet, Navigation, Hügel-Grafik
 src/features/     Ansichten je Bereich
-src/lib/          Lernlogik (srs, article), Sprachausgabe, Typen, Beispieldaten
+src/lib/          Lernlogik (srs, progress, learning, article), Speicher (store), Sprachausgabe, Beispieldaten
 ```
 
 ## Nächste Schritte
 
-3. Supabase (Datenbank, Login nur für Krissi), Lernstand speichern
+3. ✓ Lernstand auf dem Gerät (gelesene Texte, Wiederholungen, Pakete, Einstellungen, Sicherung)
+   Supabase (Cloud-Sicherung, Login nur für Krissi) folgt zusammen mit der KI
 4. KI: Texte erzeugen, Korrektur, Fehlerprofil
 5. Natürliche Stimme (TTS) und Transkription (STT)

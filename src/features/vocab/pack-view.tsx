@@ -3,16 +3,32 @@
 import { useState } from "react";
 import { Button, cx, Highlight, Icon, Orb, RoundLink, Sheet, SheetTitle } from "@/components/ui";
 import type { VocabPack } from "@/lib/sample-data";
+import { packLearned, packVocab } from "@/lib/learning";
+import { dayKey } from "@/lib/progress";
 import { speak } from "@/lib/speak";
+import { useProgress } from "@/lib/store";
 
 const PACES = [2, 3, 5];
 
 /** Ein Vokabelpaket: Szene als Zusammenhang, Wortliste, Lerntempo. */
 export function PackView({ pack }: { pack: VocabPack }) {
   const [showDe, setShowDe] = useState(false);
-  const [active, setActive] = useState(!!pack.learned);
-  const [pace, setPace] = useState(2);
-  const learned = pack.learned ?? 0;
+  const { progress, update } = useProgress();
+  const state = progress.packs[pack.id];
+  const active = !!state;
+  const [paceDraft, setPaceDraft] = useState(2);
+  const pace = state?.pace ?? paceDraft;
+  const learned = packLearned(progress, pack);
+  const learnedIds = new Set(packVocab(pack).filter((v) => progress.srs[v.id]).map((v) => v.id));
+  const setPace = (n: number) =>
+    active ? update((p) => ({ ...p, packs: { ...p.packs, [pack.id]: { ...p.packs[pack.id], pace: n } } })) : setPaceDraft(n);
+  const toggle = () =>
+    update((p) => {
+      const packs = { ...p.packs };
+      if (packs[pack.id]) delete packs[pack.id];
+      else packs[pack.id] = { pace, since: dayKey() };
+      return { ...p, packs };
+    });
 
   return (
     <div className="fade-in">
@@ -78,10 +94,10 @@ export function PackView({ pack }: { pack: VocabPack }) {
             </button>
           ))}
         </div>
-        <Button variant={active ? "quiet" : "lime"} onClick={() => setActive((a) => !a)} className="mt-4 w-full">
+        <Button variant={active ? "quiet" : "lime"} onClick={toggle} className="mt-4 w-full">
           {active ? "Paket pausieren" : "Paket starten →"}
         </Button>
-        <p className="mt-2 text-center text-[12px] text-sage">Wird ab Schritt 3 gespeichert.</p>
+        {active && learned < pack.words.length && <p className="mt-2 text-center text-[12px] text-sage">Die Wörter kommen ab heute in deine tägliche Wiederholung.</p>}
       </Sheet>
 
       {/* Wörter */}
@@ -92,12 +108,12 @@ export function PackView({ pack }: { pack: VocabPack }) {
             <li key={w.es} className={i < pack.words.length - 1 ? "border-b border-line" : ""}>
               <button type="button" onClick={() => speak(w.ex, { rate: 0.85 })} className="flex w-full items-start gap-3.5 py-3 text-left">
                 <span className="mt-1">
-                  <Orb tone={i < learned ? "green" : pack.tone} size={30} />
+                  <Orb tone={learnedIds.has(`pack:${pack.id}:${i}`) ? "green" : pack.tone} size={30} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-serif text-[21px] leading-tight">{w.es}</span>
-                    <span className="shrink-0 text-[12px] text-sage">{i < learned ? "gelernt" : w.pos}</span>
+                    <span className="shrink-0 text-[12px] text-sage">{learnedIds.has(`pack:${pack.id}:${i}`) ? "gelernt" : w.pos}</span>
                   </span>
                   <span className="block text-[14px] font-semibold">{w.de}</span>
                   <span className="mt-0.5 block font-serif text-[17px] leading-snug text-moss">{w.ex}</span>

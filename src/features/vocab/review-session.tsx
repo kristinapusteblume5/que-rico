@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, ButtonLink, cx, Highlight, Icon, RoundLink } from "@/components/ui";
-import { reviewSession, type ReviewCard } from "@/lib/sample-data";
+import { buildQueue } from "@/lib/learning";
+import { recordReview, stateOf } from "@/lib/progress";
+import type { ReviewCard } from "@/lib/sample-data";
+import { useProgress } from "@/lib/store";
 import { speak } from "@/lib/speak";
-import { nextLabel, review } from "@/lib/srs";
+import { nextLabel } from "@/lib/srs";
 import type { SrsResult } from "@/lib/types";
 
 const kindLabel: Record<ReviewCard["kind"], string> = {
@@ -33,7 +36,15 @@ function check(input: string, answers: string[]): Check {
 }
 
 export function ReviewSession() {
-  const [queue, setQueue] = useState<ReviewCard[]>(reviewSession);
+  const { progress, ready } = useProgress();
+  if (!ready) return <div className="min-h-dvh" />;
+  // Die Reihenfolge wird einmal beim Start festgelegt
+  return <Session initial={buildQueue(progress)} />;
+}
+
+function Session({ initial }: { initial: ReviewCard[] }) {
+  const { progress, update } = useProgress();
+  const [queue, setQueue] = useState<ReviewCard[]>(initial);
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [input, setInput] = useState("");
@@ -45,10 +56,15 @@ export function ReviewSession() {
   const total = queue.length;
 
   const rate = (r: SrsResult) => {
-    const out = review({ stage: card.vocab.stage, due: new Date(), lapses: 0 }, r);
+    let out!: ReturnType<typeof recordReview>["outcome"];
+    update((p) => {
+      const res = recordReview(p, card.vocab, r);
+      out = res.outcome;
+      return res.progress;
+    });
     setTally((t) => ({ ...t, [r]: t[r] + 1 }));
     if (out.requeue) {
-      const again = { ...card, vocab: { ...card.vocab, stage: out.stage } };
+      const again = { ...card };
       setQueue((q) => {
         const copy = [...q];
         const at = out.requeue === "soon" ? Math.min(idx + 3, copy.length) : copy.length;
@@ -80,8 +96,10 @@ export function ReviewSession() {
           <RoundLink href="/" label="Zurück zu Heute" icon="close" />
         </div>
         <p className="mt-16 font-serif text-[22px] italic">¡Muy bien!</p>
-        <h1 className="text-[56px] leading-none">Geschafft</h1>
-        <p className="mx-auto mt-3 max-w-[300px] text-moss">Die nächsten Termine sind eingeplant. Was unsicher war, kommt heute oder morgen wieder.</p>
+        <h1 className="text-[56px] leading-none">{total ? "Geschafft" : "Alles erledigt"}</h1>
+        <p className="mx-auto mt-3 max-w-[300px] text-moss">
+          {total ? "Die nächsten Termine sind eingeplant. Was du falsch hattest, kommt in den nächsten Tagen wieder." : "Heute ist nichts fällig. Lies einen Text oder starte ein Vokabelpaket."}
+        </p>
         <div className="mt-8 grid grid-cols-3 gap-2.5 text-left">
           {(["richtig", "unsicher", "falsch"] as SrsResult[]).map((r) => (
             <div key={r} className="rounded-[20px] bg-paper px-3.5 py-3">
@@ -93,7 +111,6 @@ export function ReviewSession() {
         <ButtonLink href="/" className="mt-8 w-full">
           Zurück zu Heute
         </ButtonLink>
-        <p className="mt-3 text-[12px] text-sage">Beispielsitzung – ab Schritt 3 wird dein Lernstand gespeichert.</p>
       </div>
     );
   }
@@ -250,7 +267,7 @@ export function ReviewSession() {
                   className={cx("flex min-h-[72px] flex-col items-center justify-center rounded-[22px]", r === "richtig" ? "bg-lime-grad" : "bg-mist")}
                 >
                   <span className="font-bold">{r === "richtig" ? "Sicher" : r === "falsch" ? "Falsch" : "Unsicher"}</span>
-                  <span className="text-[12px] text-sage">{nextLabel(v.stage, r)}</span>
+                  <span className="text-[12px] text-sage">{nextLabel(stateOf(progress, v).stage, r, progress.settings.intervals)}</span>
                 </button>
               ))}
             </div>

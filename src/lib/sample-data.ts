@@ -181,57 +181,117 @@ export const todayArticle: Article = {
   ],
 };
 
-export const articles: Article[] = [todayArticle];
+const laSobremesa: Article = {
+  slug: "la-sobremesa",
+  title: "La sobremesa",
+  kicker: "Kultureller Einblick",
+  intro: "Warum man in vielen spanischsprachigen Ländern nach dem Essen einfach sitzen bleibt – und was das über Zeit und Nähe erzählt.",
+  topics: ["Essen", "Kultur", "Beziehungen"],
+  level: "B1",
+  minutes: 3,
+  region: "latam",
+  paragraphs: [
+    "En muchos países de habla hispana, la comida no termina cuando se acaba el plato. Después de comer, la gente se queda sentada a la mesa: toma un café, comparte un postre y, sobre todo, [[platica|platicar]]. A ese momento se le llama [[sobremesa|sobremesa]].",
+    "La sobremesa no tiene [[prisa|prisa]]. Puede durar diez minutos o toda la tarde. Se habla de la familia, de los planes para el verano o de [[cualquier cosa|cualquier cosa]]. Nadie mira el reloj y nadie se levanta de golpe.",
+    "Para muchas personas, la sobremesa es una forma de [[cuidar|cuidar]] las relaciones. No [[hace falta|hacer falta]] un motivo especial: basta con [[quedarse|quedarse]] un rato más y escuchar al otro. Quizás por eso, cuando alguien dice «¿Nos tomamos otro [[cafecito|cafecito]]?», en realidad está diciendo: «Me gusta estar contigo».",
+  ],
+  tokens: {
+    platicar: { lemma: "platicar", de: "plaudern, sich unterhalten", pos: "Verb", context: "„sobre todo, platica“ = vor allem unterhält man sich.", example: "Platicamos toda la tarde.", isNew: true, region: "latam", regionNote: "Spanien: charlar" },
+    sobremesa: { lemma: "la sobremesa", de: "das Zusammensitzen nach dem Essen", pos: "Substantiv", context: "Das Wort gibt es so im Deutschen nicht – wörtlich „über dem Tisch“.", example: "La sobremesa duró tres horas." },
+    prisa: { lemma: "la prisa", de: "die Eile", pos: "Substantiv", context: "„no tiene prisa“ = hat es nicht eilig.", example: "Tengo prisa, ¡nos vemos!", isNew: true },
+    "cualquier cosa": { lemma: "cualquier cosa", de: "irgendetwas, alles Mögliche", pos: "Ausdruck", context: "Man redet über alles Mögliche.", example: "Pregúntame cualquier cosa." },
+    cuidar: { lemma: "cuidar", de: "pflegen, sich kümmern um", pos: "Verb", context: "„cuidar las relaciones“ = Beziehungen pflegen.", example: "Cuido mis plantas todos los días.", isNew: true },
+    "hacer falta": { lemma: "hacer falta", de: "nötig sein", pos: "Ausdruck", context: "„No hace falta un motivo“ = Es braucht keinen Grund.", example: "No hace falta traer nada.", isNew: true },
+    quedarse: { lemma: "quedarse", de: "bleiben", pos: "Verb", context: "„quedarse un rato más“ = noch ein bisschen bleiben.", example: "Me quedo en casa hoy." },
+    cafecito: { lemma: "el cafecito", de: "ein Käffchen", pos: "Substantiv", context: "Verkleinerungsform: klingt freundlich und vertraut – sehr typisch in Lateinamerika.", example: "¿Un cafecito?", region: "latam", regionNote: "Verkleinerungsformen sind in Lateinamerika besonders häufig" },
+  },
+  questions: ["¿Qué hace la gente durante la sobremesa?", "¿Cuánto tiempo puede durar?", "¿Hay algo parecido en tu familia o con tus amigos?"],
+};
 
-export const magazine: (Pick<Article, "slug" | "title" | "kicker" | "intro" | "topics" | "minutes" | "level" | "done">)[] = [
-  {
-    slug: todayArticle.slug,
-    title: todayArticle.title,
-    kicker: todayArticle.kicker,
-    intro: todayArticle.intro,
-    topics: todayArticle.topics,
-    minutes: 3,
-    level: "A2–B1",
+const elMercado: Article = {
+  slug: "un-domingo-en-el-mercado",
+  title: "Un domingo en el mercado",
+  kicker: "Dialog",
+  intro: "Zwei Freundinnen kaufen für ein Abendessen ein und können sich nicht zwischen Tamales und Empanadas entscheiden.",
+  topics: ["Essen und Kochen", "Freundschaft"],
+  level: "A2",
+  minutes: 2,
+  region: "latam",
+  paragraphs: [
+    "—¿Qué hacemos para la cena del sábado? —pregunta Sofía mientras caminan entre los [[puestos|puesto]] del mercado.",
+    "—Yo [[voto por|votar por]] tamales —dice Mariana—. Los de doña Lupe son los mejores.",
+    "—Mmm, pero las empanadas son más fáciles de [[llevar|llevar]]. Y a Diego no le gusta el [[picante|picante]].",
+    "—Entonces hacemos las dos cosas: tamales para nosotras y empanadas para Diego.",
+    "—¡[[Trato hecho|trato hecho]]! Pero primero, un [[agua fresca|agua fresca]]. Hace un calor tremendo.",
+    "Se sientan en un banco, cada una con su vaso de agua de jamaica, y se [[ríen|reirse]] porque al final no compraron [[nada|nada]].",
+  ],
+  tokens: {
+    puesto: { lemma: "el puesto", de: "der Marktstand", pos: "Substantiv", context: "„entre los puestos del mercado“ = zwischen den Marktständen.", example: "Mi puesto favorito vende fruta.", isNew: true },
+    "votar por": { lemma: "votar por", de: "stimmen für, sein für", pos: "Ausdruck", context: "Locker gesagt: „Ich bin für Tamales.“", example: "Yo voto por ir al cine." },
+    llevar: { lemma: "llevar", de: "mitnehmen, tragen", pos: "Verb", context: "„fáciles de llevar“ = leicht mitzunehmen.", example: "¿Llevo algo de tomar?" },
+    picante: { lemma: "el picante", de: "die Schärfe; scharf", pos: "Substantiv", context: "Diego mag kein scharfes Essen.", example: "¿Esta salsa pica mucho?", isNew: true },
+    "trato hecho": { lemma: "¡Trato hecho!", de: "Abgemacht!", pos: "Ausdruck", context: "So bestätigt man eine Abmachung.", example: "—¿Cocinas tú y yo lavo? —¡Trato hecho!", isNew: true },
+    "agua fresca": { lemma: "el agua fresca", de: "Fruchtwasser (Getränk)", pos: "Substantiv", context: "Typisch mexikanisch: Wasser mit Frucht oder Hibiskus (jamaica). Achtung: „el agua“, aber „fresca“.", example: "Un agua fresca de sandía, por favor.", isNew: true, region: "latam", regionNote: "vor allem Mexiko" },
+    reirse: { lemma: "reírse", de: "lachen", pos: "Verb", context: "„se ríen“ = sie lachen.", example: "Nos reímos mucho." },
+    nada: { lemma: "nada", de: "nichts", pos: "Pronomen", context: "Doppelte Verneinung ist im Spanischen richtig: „no compraron nada“.", example: "No quiero nada, gracias." },
   },
-  {
-    slug: "la-sobremesa",
-    title: "La sobremesa",
-    kicker: "Kultureller Einblick",
-    intro: "Warum man in vielen spanischsprachigen Ländern nach dem Essen einfach sitzen bleibt – und was das über Zeit und Nähe erzählt.",
-    topics: ["Essen", "Kultur", "Beziehungen"],
-    minutes: 4,
-    level: "B1",
-    done: true,
+  questions: ["¿Qué quiere cocinar Mariana?", "¿Por qué Sofía prefiere las empanadas?", "¿Qué compran al final?"],
+};
+
+const caminar: Article = {
+  slug: "caminar-sin-prisa",
+  title: "Caminar sin prisa",
+  kicker: "Reflexion",
+  intro: "Ein kurzer Text über langsame Spaziergänge, Aufmerksamkeit und das, was man unterwegs bemerkt.",
+  topics: ["Natur", "Achtsamkeit"],
+  level: "B1",
+  minutes: 2,
+  region: "latam",
+  paragraphs: [
+    "Hay días en los que camino rápido, con la cabeza llena de [[pendientes|pendientes]]. Llego a todas partes, pero no veo nada. Por eso, desde hace un tiempo, los domingos salgo a caminar [[sin rumbo|sin rumbo]].",
+    "Camino despacio y me [[fijo en|fijarse en]] cosas pequeñas: el olor del pan en la panadería, una ventana con plantas, el ruido de las [[hojas|hoja]] bajo mis zapatos. A veces me [[detengo|detenerse]] solo para mirar el cielo.",
+    "No es un ejercicio difícil, pero tampoco es fácil. La mente siempre quiere ir al siguiente lugar. Cuando lo noto, [[respiro hondo|respirar hondo]] y vuelvo al momento presente. Y me pregunto: ¿qué puedo [[notar|notar]] ahora mismo?",
+  ],
+  tokens: {
+    pendientes: { lemma: "los pendientes", de: "Erledigungen, To-dos", pos: "Substantiv", context: "„la cabeza llena de pendientes“ = den Kopf voller Dinge, die noch zu tun sind.", example: "Hoy tengo muchos pendientes.", isNew: true, region: "latam", regionNote: "Spanien eher: tareas pendientes, cosas que hacer" },
+    "sin rumbo": { lemma: "sin rumbo", de: "ziellos, ohne Ziel", pos: "Ausdruck", context: "Spazieren gehen, ohne ein Ziel zu haben.", example: "Paseamos sin rumbo por la ciudad.", isNew: true },
+    "fijarse en": { lemma: "fijarse en", de: "achten auf, bemerken", pos: "Verb", context: "„me fijo en cosas pequeñas“ = ich achte auf kleine Dinge.", example: "¿Te fijaste en su sonrisa?", isNew: true },
+    hoja: { lemma: "la hoja", de: "das Blatt", pos: "Substantiv", context: "Hier: Blätter auf dem Boden. „Hoja“ ist auch ein Blatt Papier.", example: "En otoño caen las hojas." },
+    detenerse: { lemma: "detenerse", de: "stehen bleiben, anhalten", pos: "Verb", context: "„me detengo“ = ich bleibe stehen. Wie tener: yo me detengo.", example: "Nos detuvimos a mirar el mar." },
+    "respirar hondo": { lemma: "respirar hondo", de: "tief durchatmen", pos: "Ausdruck", context: "Ein kleiner Moment, um anzukommen.", example: "Respira hondo y cuenta hasta tres." },
+    notar: { lemma: "notar", de: "bemerken, spüren", pos: "Verb", context: "„¿qué puedo notar?“ = was kann ich wahrnehmen?", example: "Noté que estaba cansada." },
   },
-  {
-    slug: "un-domingo-en-el-mercado",
-    title: "Un domingo en el mercado",
-    kicker: "Dialog",
-    intro: "Zwei Freundinnen kaufen für ein Abendessen ein und können sich nicht zwischen Tamales und Empanadas entscheiden.",
-    topics: ["Essen und Kochen", "Freundschaft"],
-    minutes: 3,
-    level: "A2",
-    done: true,
+  questions: ["¿Cuándo sale a caminar la autora?", "¿En qué cosas se fija?", "¿Qué cosas pequeñas notas tú en tu camino diario?"],
+};
+
+const primerViaje: Article = {
+  slug: "mi-primer-viaje-sola",
+  title: "Mi primer viaje sola",
+  kicker: "Persönliche Erzählung",
+  intro: "Valentina erzählt von ihrer ersten Reise allein – von Oaxaca, einem verpassten Bus und einer unerwarteten Einladung.",
+  topics: ["Reisen", "Persönliche Geschichten"],
+  level: "B1",
+  minutes: 3,
+  region: "latam",
+  paragraphs: [
+    "Tenía veinticuatro años cuando hice mi primer viaje sola. Elegí Oaxaca, en el sur de México, porque una amiga siempre me hablaba de sus mercados y de su comida. Estaba [[emocionada|emocionado]], pero también un poco [[nerviosa|nervioso]].",
+    "El segundo día [[perdí|perder]] el autobús a Monte Albán. Me senté en la [[parada|parada]], un poco triste, y una señora que vendía tlayudas me preguntó qué me pasaba. Le [[conté|contar]] mi problema y se rio: «[[No te preocupes|preocuparse]], mi hijo va para allá en una hora».",
+    "Al final, no solo me llevaron a las ruinas: me [[invitaron|invitar]] a comer con toda la familia. Esa tarde aprendí algo importante: a veces, cuando un plan [[sale mal|salir mal]], empieza la mejor parte del viaje.",
+  ],
+  tokens: {
+    emocionado: { lemma: "emocionado / emocionada", de: "aufgeregt, voller Vorfreude", pos: "Adjektiv", context: "Positive Aufregung vor etwas Neuem. Mit estar: „estaba emocionada“.", example: "Estoy muy emocionada por el viaje.", isNew: true },
+    nervioso: { lemma: "nervioso / nerviosa", de: "nervös", pos: "Adjektiv", context: "Auch hier estar, weil es ein Zustand ist.", example: "Antes de un examen siempre estoy nerviosa." },
+    perder: { lemma: "perder", de: "verlieren; verpassen", pos: "Verb", context: "„perdí el autobús“ = ich habe den Bus verpasst (Indefinido).", example: "No quiero perder el tren." },
+    parada: { lemma: "la parada", de: "die Haltestelle", pos: "Substantiv", context: "„la parada del autobús“ = die Bushaltestelle.", example: "Te espero en la parada.", isNew: true },
+    contar: { lemma: "contar", de: "erzählen; zählen", pos: "Verb", context: "„le conté mi problema“ = ich habe ihr mein Problem erzählt. Stammwechsel o → ue: cuento.", example: "Cuéntame, ¿cómo estás?" },
+    preocuparse: { lemma: "preocuparse", de: "sich Sorgen machen", pos: "Verb", context: "„No te preocupes“ = Mach dir keine Sorgen (verneinter Imperativ).", example: "No te preocupes, todo va a salir bien.", isNew: true },
+    invitar: { lemma: "invitar", de: "einladen", pos: "Verb", context: "„me invitaron a comer“ = sie haben mich zum Essen eingeladen.", example: "Te invito a un café." },
+    "salir mal": { lemma: "salir mal / bien", de: "schiefgehen / gut ausgehen", pos: "Ausdruck", context: "„cuando un plan sale mal“ = wenn ein Plan schiefgeht.", example: "La cena salió muy bien." },
   },
-  {
-    slug: "caminar-sin-prisa",
-    title: "Caminar sin prisa",
-    kicker: "Reflexion",
-    intro: "Ein kurzer Text über langsame Spaziergänge, Aufmerksamkeit und das, was man unterwegs bemerkt.",
-    topics: ["Natur", "Achtsamkeit"],
-    minutes: 4,
-    level: "B1",
-  },
-  {
-    slug: "mi-primer-viaje-sola",
-    title: "Mi primer viaje sola",
-    kicker: "Persönliche Erzählung",
-    intro: "Valentina erzählt von ihrer ersten Reise allein – von Oaxaca, einem verpassten Bus und einer unerwarteten Einladung.",
-    topics: ["Reisen", "Persönliche Geschichten"],
-    minutes: 5,
-    level: "B1",
-  },
-];
+  questions: ["¿Por qué eligió Oaxaca?", "¿Qué pasó el segundo día?", "¿Recuerdas un viaje en el que algo salió mal… y luego bien?"],
+};
+
+export const articles: Article[] = [todayArticle, laSobremesa, elMercado, caminar, primerViaje];
 
 /* ------------------------------------------------------------------ */
 /* Vokabeln                                                            */
@@ -670,7 +730,6 @@ export const packs: VocabPack[] = [
       "—¿Tienen leche de avena? —Sí, claro. —Entonces un café con leche de avena, sin azúcar y para llevar. … Al final, Lucía se queda una hora más. Cuando ya está llena, le pregunta al mesero: «¿Cuánto le debo?»",
     sceneDe:
       "„Habt ihr Hafermilch?“ – „Ja, klar.“ – „Dann einen Milchkaffee mit Hafermilch, ohne Zucker, zum Mitnehmen.“ … Am Ende bleibt Lucía noch eine Stunde. Als sie satt ist, fragt sie den Kellner: „Was schulde ich Ihnen?“",
-    learned: 3,
     words: [
       { es: "la cuenta", de: "die Rechnung", pos: "Substantiv", ex: "¿Nos trae la cuenta, por favor?", exDe: "Bringen Sie uns bitte die Rechnung?" },
       { es: "para llevar", de: "zum Mitnehmen", pos: "Ausdruck", ex: "Un café con leche para llevar, por favor.", exDe: "Einen Milchkaffee zum Mitnehmen, bitte." },
