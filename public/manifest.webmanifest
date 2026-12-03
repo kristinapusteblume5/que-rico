@@ -1,0 +1,11 @@
+{
+  "name": "¡Qué rico!",
+  "short_name": "Qué rico",
+  "description": "Krissis persönliche Spanisch-Lernapp",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e9eef1",
+  "theme_color": "#e9eef1",
+  "lang": "de",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

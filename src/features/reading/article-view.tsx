@@ -1,0 +1,204 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { BottomSheet, Button, ButtonLink, cx, Highlight, Icon, RoundLink } from "@/components/ui";
+import { segmentAt, segmentParagraphs, speechText } from "@/lib/article";
+import { canSpeak, speak, stopSpeaking } from "@/lib/speak";
+import { verbs } from "@/lib/sample-data";
+import type { Article } from "@/lib/types";
+
+const SPEEDS = [
+  { label: "1×", rate: 0.95 },
+  { label: "0,85×", rate: 0.8 },
+  { label: "0,7×", rate: 0.68 },
+];
+
+export function ArticleView({ article }: { article: Article }) {
+  const segs = useMemo(() => segmentParagraphs(article.paragraphs), [article]);
+  const text = useMemo(() => speechText(article.paragraphs), [article]);
+
+  const [open, setOpen] = useState<string | null>(null);
+  const [added, setAdded] = useState<Record<string, boolean>>({});
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(0);
+  const [pos, setPos] = useState(-1);
+  const [answers, setAnswers] = useState<string[]>(() => article.questions.map(() => ""));
+
+  const stop = useCallback(() => {
+    stopSpeaking();
+    setPlaying(false);
+  }, []);
+  useEffect(() => stop, [stop]);
+
+  const play = (from = 0) => {
+    const ok = speak(text.slice(from), {
+      rate: SPEEDS[speed].rate,
+      onBoundary: (i) => setPos(from + i),
+      onEnd: () => {
+        setPlaying(false);
+        setPos(-1);
+      },
+    });
+    setPlaying(ok);
+  };
+
+  const active = pos >= 0 ? segmentAt(segs, pos) : undefined;
+  const progress = pos >= 0 ? Math.min(100, Math.round((pos / text.length) * 100)) : 0;
+  const tok = open ? article.tokens[open] : undefined;
+
+  return (
+    <div className="fade-in px-5 pt-5">
+      <div className="flex h-11 items-center justify-between">
+        <RoundLink href="/lesen" label="Zurück zum Magazin" icon="back" />
+        <span className="font-serif text-[20px] italic">{article.kicker}</span>
+        <span className="rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold">{article.level}</span>
+      </div>
+
+      <h1 className="mt-6 text-[40px] leading-[1.02]">{article.title}</h1>
+      <p className="mb-4 mt-2 text-[14px] text-moss">{article.intro}</p>
+
+      {/* Audio */}
+      <div className="mb-5 flex items-center gap-3 rounded-full bg-paper p-2">
+        <button
+          type="button"
+          aria-label={playing ? "Pause" : "Vorlesen"}
+          onClick={() => (playing ? stop() : play(0))}
+          disabled={!canSpeak()}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-forest text-lime disabled:opacity-40"
+        >
+          <Icon name={playing ? "pause" : "play"} size={16} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="h-1.5 overflow-hidden rounded-full bg-[#e3e9e6]">
+            <div className="h-1.5 rounded-full bg-gradient-to-r from-[#b9dc86] to-lime-strong transition-[width] duration-300" style={{ width: `${progress}%` }} />
+          </div>
+          <p className="mt-1 text-[12px] text-sage">{playing ? "Lies mit – das aktuelle Wort ist markiert" : "Vorschau-Stimme des Geräts"}</p>
+        </div>
+        <button
+          type="button"
+          aria-label="Sprechtempo ändern"
+          onClick={() => {
+            setSpeed((s) => (s + 1) % SPEEDS.length);
+            if (playing) stop();
+          }}
+          className="bg-lime-grad h-11 min-w-[54px] rounded-full px-2 text-[13px] font-bold"
+        >
+          {SPEEDS[speed].label}
+        </button>
+      </div>
+
+      {/* Text */}
+      <div className="font-serif text-[22px] leading-[1.5]">
+        {segs.map((para, pi) => (
+          <p key={pi} className={pi ? "mt-3" : ""}>
+            {para.map((s, si) => {
+              if (!s.isWord) return <span key={si}>{s.text}</span>;
+              const spoken = active === s;
+              if (!s.key) return <span key={si} className={cx(spoken && "spoken")}>{s.text}</span>;
+              const t = article.tokens[s.key];
+              return (
+                <button
+                  key={si}
+                  type="button"
+                  onClick={() => setOpen(s.key!)}
+                  className={cx("word", t?.isNew && "word-new", open === s.key && "word-active", spoken && "spoken")}
+                >
+                  {s.text}
+                </button>
+              );
+            })}
+          </p>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-sage">
+        Tippe auf ein unterstrichenes Wort. <span className="rounded bg-[#eef8b8] px-1">Hinterlegt</span> = neu heute.
+      </p>
+
+      {/* Fragen */}
+      <section className="mt-7 rounded-[32px] bg-paper p-5">
+        <h2 className="mb-1 text-[28px] italic">Preguntas</h2>
+        <p className="mb-3 text-[13px] text-sage">Antworte frei auf Spanisch – ganze Sätze sind nicht nötig.</p>
+        <ol className="space-y-4">
+          {article.questions.map((q, i) => (
+            <li key={i}>
+              <label htmlFor={`q${i}`} className="mb-1.5 block font-serif text-[19px] leading-snug">
+                {q}
+              </label>
+              <textarea
+                id={`q${i}`}
+                rows={2}
+                value={answers[i]}
+                onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))}
+                placeholder="Tu respuesta …"
+                className="w-full resize-none rounded-[18px] bg-mist px-4 py-3 text-[16px] outline-none focus:ring-2 focus:ring-forest"
+              />
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-[12px] text-sage">Feedback zu deinen Antworten kommt mit der KI-Integration.</p>
+        <ButtonLink href="/sprechen" className="mt-3 w-full">
+          Weiter zum Sprechen →
+        </ButtonLink>
+      </section>
+
+      {/* Wortfenster */}
+      <BottomSheet open={!!tok} onClose={() => setOpen(null)} label={tok ? `Wort: ${tok.lemma}` : "Wort"}>
+        {tok && open && (
+          <>
+            <div className="flex items-center gap-3 pr-12">
+              <h2 className="text-[40px] leading-none">{tok.lemma}</h2>
+              <button
+                type="button"
+                aria-label="Aussprache anhören"
+                onClick={() => speak(tok.lemma.replace(/^(el|la|los|las) /, ""), { rate: 0.85 })}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-forest text-lime"
+              >
+                <Icon name="sound" size={17} stroke={1.9} />
+              </button>
+            </div>
+            <p className="mb-3 mt-1.5 text-[16px]">
+              <Highlight>{tok.de}</Highlight>{" "}
+              <span className="text-[13px] text-sage">
+                · {tok.pos}
+                {tok.isNew ? " · neu heute" : ""}
+              </span>
+            </p>
+            {tok.regionNote && (
+              <p className="mb-3 text-[13px] text-moss">
+                <span className="mr-1 rounded-full border border-fog px-2 py-0.5 font-semibold">{tok.region === "es" ? "Spanien" : "Lateinamerika"}</span>
+                {tok.regionNote}
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rounded-[20px] bg-mist px-3.5 py-3">
+                <p className="text-[12px] font-bold text-sage">Im Text</p>
+                <p className="text-[14px]">{tok.context}</p>
+              </div>
+              {tok.example && (
+                <div className="rounded-[20px] bg-mist px-3.5 py-3">
+                  <p className="text-[12px] font-bold text-sage">Beispiel</p>
+                  <p className="font-serif text-[18px] leading-tight">{tok.example}</p>
+                </div>
+              )}
+            </div>
+            <div className="mt-4 flex gap-2.5">
+              <Button
+                variant={added[open] ? "quiet" : "lime"}
+                className={cx("flex-1", added[open] && "bg-leaf")}
+                onClick={() => setAdded((a) => ({ ...a, [open]: !a[open] }))}
+              >
+                {added[open] ? "✓ In deiner Sammlung" : "Zu meinen Vokabeln ↗"}
+              </Button>
+              {verbs[open] && (
+                <Link href={`/vokabeln?verb=${encodeURIComponent(open)}`} className="inline-flex min-h-12 items-center rounded-full bg-mist px-5 text-[15px] font-semibold">
+                  Verbkarte
+                </Link>
+              )}
+            </div>
+          </>
+        )}
+      </BottomSheet>
+    </div>
+  );
+}

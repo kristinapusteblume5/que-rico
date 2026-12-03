@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/*
+  ¡Qué rico! – Designsystem V3 „Grün & Lime“
+  Kühles Blaugrau als Grund, tiefes Waldgrün für Text,
+  Lime als einziger kräftiger Akzent, weiße Flächen mit großen Rundungen.
+  Serif (Instrument Serif) für Überschriften, Zahlen und spanische Texte,
+  Sans (Figtree) für Bedienung und Erklärungen.
+*/
+@theme {
+  --color-mist: #e9eef1;
+  --color-fog: #dde4ea;
+  --color-paper: #f7f9f8;
+  --color-line: #e6ebe8;
+  --color-forest: #1e3a26;
+  --color-moss: #3f5a46;
+  --color-sage: #5d6b62;
+  --color-lime: #e4f58a;
+  --color-lime-strong: #d7f15f;
+  --color-lime-soft: #eef8a8;
+  --color-leaf: #dbe8c7;
+  --color-clay: #f3e3d6;
+  --color-clay-ink: #8a5a3e;
+  --color-slate: #536b85;
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--color-fog);
+}
+
+body {
+  background: linear-gradient(180deg, var(--color-mist) 0%, var(--color-fog) 100%) fixed;
+  color: var(--color-forest);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+button {
+  cursor: pointer;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+.bg-lime-grad {
+  background: linear-gradient(90deg, var(--color-lime-strong), var(--color-lime-soft));
+}
+.shadow-lime {
+  box-shadow: 0 8px 20px #c8e65a55;
+}
+.shadow-soft {
+  box-shadow: 0 -6px 30px #1e3a260f;
+}
+
+/* Kugeln wie in der Vorlage */
+.orb {
+  border-radius: 9999px;
+  flex: none;
+}
+.orb-lime {
+  background: radial-gradient(circle at 35% 30%, #fbffd6, #d7f15f 55%, #a9cf8a);
+}
+.orb-green {
+  background: radial-gradient(circle at 35% 30%, #f1fbb5, #a9cf8a 60%, #7f9fae);
+}
+.orb-blue {
+  background: radial-gradient(circle at 35% 30%, #e6eef5, #9fb3c6 60%, #536b85);
+}
+.orb-clay {
+  background: radial-gradient(circle at 35% 30%, #f6ead9, #e2b89a 60%, #b7876a);
+}
+
+/* Antippbare Wörter im Lesetext */
+.word {
+  border-radius: 6px;
+  border-bottom: 1.5px dotted #9fb3a6;
+  padding: 0 1px;
+  transition: background-color 150ms;
+}
+.word-new {
+  background: #eef8b8;
+}
+.word-active {
+  background: var(--color-lime);
+}
+.spoken {
+  background: #dbe8c7;
+  border-radius: 4px;
+}
+
+.fade-in {
+  animation: fade 220ms ease-out both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sheet-in {
+  animation: sheet 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #1e3a2633;
+  }
+  50% {
+    box-shadow: 0 0 0 12px #1e3a2600;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .sheet-in,
+  .pulse {
+    animation: none;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 10px);
+}

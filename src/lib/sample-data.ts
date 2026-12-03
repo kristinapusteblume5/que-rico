@@ -1,0 +1,632 @@
+// Beispieldaten für den Design-Prototyp (Schritt 2).
+// Werden in Schritt 3 durch Supabase ersetzt.
+
+import type {
+  Article,
+  FeedbackItem,
+  GrammarTopic,
+  MistakeCategory,
+  VerbForms,
+  Vocab,
+} from "./types";
+
+export const user = { name: "Krissi", level: "A2–B1", spanishShare: 0.2 };
+
+/* ------------------------------------------------------------------ */
+/* Lesetexte                                                           */
+/* ------------------------------------------------------------------ */
+
+export const todayArticle: Article = {
+  slug: "una-manana-en-el-cafe",
+  title: "Una mañana en el café de la esquina",
+  kicker: "Kleine Alltagsszene",
+  intro:
+    "Lucía beginnt ihren Donnerstag immer am selben Fenstertisch. Heute bringt sie ein Buch mit – und Gedanken an eine Freundin, die weit weg wohnt.",
+  topics: ["Cafés", "Freundschaft", "Spaziergänge"],
+  level: "A2–B1",
+  minutes: 3,
+  region: "latam",
+  paragraphs: [
+    "Los jueves, Lucía empieza el día en el café de la [[esquina|esquina]]. [[Pide|pedir]] un café con leche y se [[sienta|sentarse]] [[junto a|junto a]] la ventana, siempre en la misma mesa. Le [[gusta|gustar]] mirar a la gente que [[pasa|pasar]]: un señor con su perro, dos estudiantes que se [[ríen|reirse]], una mujer que [[lleva|llevar]] flores.",
+    "Hoy trae un libro que le [[regaló|regalar]] Carmen. Carmen [[es|ser]] su mejor amiga desde la universidad, pero [[hace meses|hace]] que no se ven, porque se [[mudó|mudarse]] a Valparaíso. Mientras lee, Lucía piensa en ella. Antes hablaban todos los días; ahora solo se escriben [[de vez en cuando|de vez en cuando]]. Lucía [[siente|sentir]] un poco de [[nostalgia|nostalgia]], pero también gratitud.",
+    "Después de una hora, cierra el libro, deja una [[propina|propina]] y sale a caminar. El parque [[está|estar]] tranquilo y el aire [[huele a|oler a]] lluvia. Saca el [[celular|celular]] y le escribe a Carmen: «¿Cuándo nos vemos?»",
+  ],
+  tokens: {
+    esquina: {
+      lemma: "la esquina",
+      de: "die Ecke (Straßenecke)",
+      pos: "Substantiv",
+      context: "„el café de la esquina“ = das Café an der Ecke – ein typischer Ausdruck für das Stammcafé im Viertel.",
+      example: "Nos vemos en la esquina.",
+    },
+    pedir: {
+      lemma: "pedir",
+      de: "bestellen, bitten um",
+      pos: "Verb",
+      context: "Hier: im Café bestellen. Stammwechsel e → i: pido, pides, pide …",
+      example: "¿Qué vas a pedir?",
+    },
+    sentarse: {
+      lemma: "sentarse",
+      de: "sich setzen",
+      pos: "Verb",
+      context: "Reflexiv: se sienta = sie setzt sich. Stammwechsel e → ie.",
+      example: "Me siento aquí, ¿vale?",
+    },
+    "junto a": {
+      lemma: "junto a",
+      de: "neben, direkt an",
+      pos: "Präposition",
+      context: "„junto a la ventana“ = direkt am Fenster.",
+      example: "La librería está junto a la farmacia.",
+    },
+    gustar: {
+      lemma: "gustar",
+      de: "gefallen, mögen",
+      pos: "Verb",
+      context: "„Le gusta mirar …“ = Ihr gefällt es zu schauen. Die Person steht im Dativ (le).",
+      example: "Me gusta caminar por la mañana.",
+    },
+    pasar: {
+      lemma: "pasar",
+      de: "vorbeigehen; verbringen; passieren",
+      pos: "Verb",
+      context: "Hier: die Leute, die vorbeigehen.",
+      example: "¿Qué pasó ayer?",
+    },
+    reirse: {
+      lemma: "reírse",
+      de: "lachen",
+      pos: "Verb",
+      context: "Reflexiv: se ríen = sie lachen. Akzent auf dem í!",
+      example: "Siempre nos reímos mucho juntas.",
+    },
+    llevar: {
+      lemma: "llevar",
+      de: "tragen; mitnehmen; bringen",
+      pos: "Verb",
+      context: "Hier: Blumen (in der Hand) tragen.",
+      example: "¿Llevas paraguas?",
+    },
+    regalar: {
+      lemma: "regalar",
+      de: "schenken",
+      pos: "Verb",
+      context: "„le regaló“ = hat ihr geschenkt (Indefinido, abgeschlossene Handlung).",
+      example: "Mi hermano me regaló una planta.",
+    },
+    ser: {
+      lemma: "ser",
+      de: "sein (dauerhaft, Identität)",
+      pos: "Verb",
+      context: "„Carmen es su mejor amiga“ – Beziehung/Identität → ser.",
+      example: "Somos amigas desde niñas.",
+    },
+    hace: {
+      lemma: "hace + Zeit + que",
+      de: "seit (Zeitraum)",
+      pos: "Ausdruck",
+      context: "„hace meses que no se ven“ = sie haben sich seit Monaten nicht gesehen.",
+      example: "Hace dos años que vivo aquí.",
+    },
+    mudarse: {
+      lemma: "mudarse",
+      de: "umziehen",
+      pos: "Verb",
+      context: "„se mudó a Valparaíso“ = sie ist nach Valparaíso gezogen (Indefinido).",
+      example: "Nos mudamos en primavera.",
+      isNew: true,
+    },
+    "de vez en cuando": {
+      lemma: "de vez en cuando",
+      de: "ab und zu, hin und wieder",
+      pos: "Ausdruck",
+      context: "Beschreibt, wie oft sie sich heute noch schreiben.",
+      example: "De vez en cuando cocino para mis amigos.",
+      isNew: true,
+    },
+    sentir: {
+      lemma: "sentir",
+      de: "fühlen, empfinden",
+      pos: "Verb",
+      context: "„siente nostalgia“ = sie empfindet Wehmut. Stammwechsel e → ie.",
+      example: "Siento que algo cambió.",
+    },
+    nostalgia: {
+      lemma: "la nostalgia",
+      de: "die Wehmut, Sehnsucht",
+      pos: "Substantiv",
+      context: "Sehnsucht nach etwas Vergangenem oder jemandem, der fehlt.",
+      example: "Esta canción me da nostalgia.",
+    },
+    propina: {
+      lemma: "la propina",
+      de: "das Trinkgeld",
+      pos: "Substantiv",
+      context: "„deja una propina“ = sie lässt Trinkgeld da.",
+      example: "¿Cuánto se deja de propina aquí?",
+      isNew: true,
+    },
+    estar: {
+      lemma: "estar",
+      de: "sein (Zustand, Ort)",
+      pos: "Verb",
+      context: "„El parque está tranquilo“ – ein momentaner Zustand → estar.",
+      example: "Hoy estoy un poco cansada.",
+    },
+    "oler a": {
+      lemma: "oler a",
+      de: "riechen nach",
+      pos: "Ausdruck",
+      context: "„huele a lluvia“ = es riecht nach Regen. Unregelmäßig: huelo, hueles, huele …",
+      example: "La cocina huele a canela.",
+      isNew: true,
+    },
+    celular: {
+      lemma: "el celular",
+      de: "das Handy",
+      pos: "Substantiv",
+      context: "Lateinamerikanisch. In Spanien sagt man „el móvil“.",
+      example: "Te mando un mensaje al celular.",
+      isNew: true,
+      region: "latam",
+      regionNote: "Spanien: el móvil",
+    },
+  },
+  questions: [
+    "¿Dónde se sienta Lucía y qué le gusta hacer allí?",
+    "¿Por qué no ve a Carmen desde hace meses?",
+    "¿Qué siente Lucía cuando piensa en su amiga?",
+  ],
+};
+
+export const articles: Article[] = [todayArticle];
+
+export const magazine: (Pick<Article, "slug" | "title" | "kicker" | "intro" | "topics" | "minutes" | "level" | "done">)[] = [
+  {
+    slug: todayArticle.slug,
+    title: todayArticle.title,
+    kicker: todayArticle.kicker,
+    intro: todayArticle.intro,
+    topics: todayArticle.topics,
+    minutes: 3,
+    level: "A2–B1",
+  },
+  {
+    slug: "la-sobremesa",
+    title: "La sobremesa",
+    kicker: "Kultureller Einblick",
+    intro: "Warum man in vielen spanischsprachigen Ländern nach dem Essen einfach sitzen bleibt – und was das über Zeit und Nähe erzählt.",
+    topics: ["Essen", "Kultur", "Beziehungen"],
+    minutes: 4,
+    level: "B1",
+    done: true,
+  },
+  {
+    slug: "un-domingo-en-el-mercado",
+    title: "Un domingo en el mercado",
+    kicker: "Dialog",
+    intro: "Zwei Freundinnen kaufen für ein Abendessen ein und können sich nicht zwischen Tamales und Empanadas entscheiden.",
+    topics: ["Essen und Kochen", "Freundschaft"],
+    minutes: 3,
+    level: "A2",
+    done: true,
+  },
+  {
+    slug: "caminar-sin-prisa",
+    title: "Caminar sin prisa",
+    kicker: "Reflexion",
+    intro: "Ein kurzer Text über langsame Spaziergänge, Aufmerksamkeit und das, was man unterwegs bemerkt.",
+    topics: ["Natur", "Achtsamkeit"],
+    minutes: 4,
+    level: "B1",
+  },
+  {
+    slug: "mi-primer-viaje-sola",
+    title: "Mi primer viaje sola",
+    kicker: "Persönliche Erzählung",
+    intro: "Valentina erzählt von ihrer ersten Reise allein – von Oaxaca, einem verpassten Bus und einer unerwarteten Einladung.",
+    topics: ["Reisen", "Persönliche Geschichten"],
+    minutes: 5,
+    level: "B1",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Vokabeln                                                            */
+/* ------------------------------------------------------------------ */
+
+export const newVocab: Vocab[] = [
+  {
+    id: "v-mudarse",
+    es: "mudarse",
+    de: "umziehen",
+    pos: "Verb",
+    exampleEs: "Carmen se mudó a Valparaíso el año pasado.",
+    exampleDe: "Carmen ist letztes Jahr nach Valparaíso gezogen.",
+    stage: 0,
+    sourceText: todayArticle.title,
+  },
+  {
+    id: "v-de-vez",
+    es: "de vez en cuando",
+    de: "ab und zu",
+    pos: "Ausdruck",
+    exampleEs: "De vez en cuando nos escribimos.",
+    exampleDe: "Ab und zu schreiben wir uns.",
+    more: ["a veces (manchmal)", "cada tanto (LatAm)"],
+    stage: 0,
+    sourceText: todayArticle.title,
+  },
+  {
+    id: "v-propina",
+    es: "la propina",
+    de: "das Trinkgeld",
+    pos: "Substantiv",
+    gender: "f",
+    exampleEs: "Dejó una propina en la mesa.",
+    exampleDe: "Sie hat Trinkgeld auf dem Tisch gelassen.",
+    stage: 0,
+    sourceText: todayArticle.title,
+  },
+  {
+    id: "v-oler",
+    es: "oler a",
+    de: "riechen nach",
+    pos: "Ausdruck",
+    exampleEs: "El aire huele a lluvia.",
+    exampleDe: "Die Luft riecht nach Regen.",
+    verb: "oler",
+    stage: 0,
+    sourceText: todayArticle.title,
+  },
+  {
+    id: "v-celular",
+    es: "el celular",
+    de: "das Handy",
+    pos: "Substantiv",
+    gender: "m",
+    exampleEs: "Saca el celular y le escribe.",
+    exampleDe: "Sie holt das Handy heraus und schreibt ihr.",
+    region: "latam",
+    regionNote: "Spanien: el móvil",
+    stage: 0,
+    sourceText: todayArticle.title,
+  },
+];
+
+export const collection: Vocab[] = [
+  ...newVocab,
+  {
+    id: "v-barrio",
+    es: "el barrio",
+    de: "das Viertel, die Nachbarschaft",
+    pos: "Substantiv",
+    gender: "m",
+    exampleEs: "Vivo en un barrio tranquilo, cerca del río.",
+    exampleDe: "Ich wohne in einem ruhigen Viertel, nahe am Fluss.",
+    stage: 3,
+  },
+  {
+    id: "v-acordarse",
+    es: "acordarse de",
+    de: "sich erinnern an",
+    pos: "Verb",
+    exampleEs: "¿Te acuerdas de aquel verano en la playa?",
+    exampleDe: "Erinnerst du dich an jenen Sommer am Strand?",
+    verb: "acordarse",
+    stage: 2,
+  },
+  {
+    id: "v-sobremesa",
+    es: "la sobremesa",
+    de: "das gemütliche Zusammensitzen nach dem Essen",
+    pos: "Substantiv",
+    gender: "f",
+    exampleEs: "La sobremesa duró casi tres horas.",
+    exampleDe: "Das Zusammensitzen nach dem Essen dauerte fast drei Stunden.",
+    stage: 4,
+  },
+  {
+    id: "v-ganas",
+    es: "tener ganas de",
+    de: "Lust haben auf / zu",
+    pos: "Ausdruck",
+    exampleEs: "Tengo ganas de ver el mar.",
+    exampleDe: "Ich habe Lust, das Meer zu sehen.",
+    verb: "tener",
+    stage: 5,
+  },
+  {
+    id: "v-aguacate",
+    es: "el aguacate",
+    de: "die Avocado",
+    pos: "Substantiv",
+    gender: "m",
+    exampleEs: "Compramos aguacates para el desayuno.",
+    exampleDe: "Wir haben Avocados fürs Frühstück gekauft.",
+    region: "both",
+    regionNote: "Chile, Argentinien, Peru: la palta",
+    stage: 4,
+  },
+  {
+    id: "v-disfrutar",
+    es: "disfrutar de",
+    de: "genießen",
+    pos: "Verb",
+    exampleEs: "Disfruto mucho de las mañanas tranquilas.",
+    exampleDe: "Ich genieße ruhige Morgen sehr.",
+    stage: 6,
+  },
+  {
+    id: "v-quedar",
+    es: "quedar con alguien",
+    de: "sich mit jemandem verabreden",
+    pos: "Ausdruck",
+    exampleEs: "Quedé con Ana para tomar un café.",
+    exampleDe: "Ich habe mich mit Ana auf einen Kaffee verabredet.",
+    region: "es",
+    regionNote: "Vor allem Spanien; in Lateinamerika oft „quedar de verse“",
+    stage: 1,
+  },
+  {
+    id: "v-sentir",
+    es: "sentir",
+    de: "fühlen, empfinden",
+    pos: "Verb",
+    exampleEs: "Siento mucha gratitud por mis amigas.",
+    exampleDe: "Ich empfinde viel Dankbarkeit für meine Freundinnen.",
+    verb: "sentir",
+    stage: 2,
+  },
+];
+
+/** Wiederholungen für die Beispielsitzung – abwechselnde Übungsarten. */
+export type ReviewCard =
+  | { kind: "es-de"; vocab: Vocab; context?: string }
+  | { kind: "de-es"; vocab: Vocab; answers: string[] }
+  | { kind: "gap"; vocab: Vocab; sentence: string; answers: string[]; hint: string }
+  | { kind: "verb"; vocab: Vocab; prompt: string; sentence: string; answers: string[] }
+  | { kind: "own"; vocab: Vocab };
+
+const byId = (id: string) => collection.find((v) => v.id === id)!;
+
+export const reviewSession: ReviewCard[] = [
+  { kind: "es-de", vocab: byId("v-barrio") },
+  { kind: "de-es", vocab: byId("v-sobremesa"), answers: ["la sobremesa", "sobremesa"] },
+  {
+    kind: "gap",
+    vocab: byId("v-ganas"),
+    sentence: "Después de una semana tan larga, ___ ir a la playa.",
+    answers: ["tengo ganas de"],
+    hint: "Lust haben auf (ich)",
+  },
+  {
+    kind: "verb",
+    vocab: byId("v-acordarse"),
+    prompt: "acordarse · Indefinido · yo",
+    sentence: "Ayer por fin ___ de su cumpleaños.",
+    answers: ["me acordé"],
+  },
+  { kind: "es-de", vocab: byId("v-quedar"), context: "El sábado quedé con Lucía en una librería del centro." },
+  { kind: "de-es", vocab: byId("v-aguacate"), answers: ["el aguacate", "aguacate", "la palta", "palta"] },
+  {
+    kind: "verb",
+    vocab: byId("v-sentir"),
+    prompt: "sentir · Presente · yo",
+    sentence: "Hoy ___ mucha calma después del paseo.",
+    answers: ["siento"],
+  },
+  { kind: "own", vocab: byId("v-disfrutar") },
+];
+
+export const reviewStats = { due: 20, newToday: 5, learning: 31, solid: 93 };
+
+/* ------------------------------------------------------------------ */
+/* Verben                                                              */
+/* ------------------------------------------------------------------ */
+
+export const verbs: Record<string, VerbForms> = {
+  sentir: {
+    infinitive: "sentir",
+    de: "fühlen, empfinden",
+    irregular: "Stammwechsel e → ie (im Indefinido 3. Person e → i)",
+    presente: [
+      ["yo", "siento"],
+      ["tú", "sientes"],
+      ["él / ella / usted", "siente"],
+      ["nosotros", "sentimos"],
+      ["vosotros", "sentís"],
+      ["ellos / ustedes", "sienten"],
+    ],
+    more: [
+      { tense: "Indefinido", form: "sentí · sintió · sintieron", level: "A2" },
+      { tense: "Imperfecto", form: "sentía", level: "A2" },
+      { tense: "Gerundio", form: "sintiendo", level: "A2" },
+      { tense: "Participio", form: "sentido", level: "B1" },
+      { tense: "Futuro", form: "sentiré", level: "B1" },
+      { tense: "Subjuntivo", form: "sienta", note: "kommt in Phase 2", level: "B2" },
+    ],
+    example: { es: "Siento que este lugar me hace bien.", de: "Ich habe das Gefühl, dass mir dieser Ort guttut." },
+  },
+  tener: {
+    infinitive: "tener",
+    de: "haben",
+    irregular: "unregelmäßig: yo tengo; Stammwechsel e → ie",
+    presente: [
+      ["yo", "tengo"],
+      ["tú", "tienes"],
+      ["él / ella / usted", "tiene"],
+      ["nosotros", "tenemos"],
+      ["vosotros", "tenéis"],
+      ["ellos / ustedes", "tienen"],
+    ],
+    more: [
+      { tense: "Indefinido", form: "tuve · tuvo · tuvieron", level: "A2" },
+      { tense: "Imperfecto", form: "tenía", level: "A2" },
+      { tense: "Futuro", form: "tendré", level: "B1" },
+      { tense: "Participio", form: "tenido", level: "B1" },
+    ],
+    example: { es: "Tengo ganas de ver el mar.", de: "Ich habe Lust, das Meer zu sehen." },
+  },
+  oler: {
+    infinitive: "oler",
+    de: "riechen",
+    irregular: "Stammwechsel o → ue, mit h am Anfang: huelo",
+    presente: [
+      ["yo", "huelo"],
+      ["tú", "hueles"],
+      ["él / ella / usted", "huele"],
+      ["nosotros", "olemos"],
+      ["vosotros", "oléis"],
+      ["ellos / ustedes", "huelen"],
+    ],
+    more: [
+      { tense: "Indefinido", form: "olí · olió", level: "A2" },
+      { tense: "Imperfecto", form: "olía", level: "A2" },
+      { tense: "Participio", form: "olido", level: "B1" },
+    ],
+    example: { es: "La casa huele a pan recién hecho.", de: "Das Haus riecht nach frisch gebackenem Brot." },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* Grammatik                                                           */
+/* ------------------------------------------------------------------ */
+
+export const grammarTopics: GrammarTopic[] = [
+  { id: "presente", phase: 1, title: "Presente", short: "Regelmäßige und wichtige unregelmäßige Verben", level: 2 },
+  { id: "ser-estar", phase: 1, title: "Ser und Estar", short: "Wesen oder Zustand – die zwei Arten von „sein“", level: 1, current: true },
+  { id: "tener-hay", phase: 1, title: "Tener und Hay", short: "Haben, es gibt, tener que", level: 2 },
+  { id: "reflexivos", phase: 1, title: "Reflexive Verben", short: "levantarse, sentirse, acordarse …", level: 1 },
+  { id: "ir-a", phase: 1, title: "Ir a + Infinitiv", short: "Über Pläne sprechen", level: 3 },
+  { id: "preguntas", phase: 1, title: "Fragen und Verneinung", short: "¿Qué? ¿Cuándo? nunca, nadie, nada", level: 2 },
+  { id: "gustar", phase: 1, title: "Gustar & Co.", short: "me gusta, me encanta, me interesa", level: 1 },
+  { id: "modales", phase: 1, title: "Modalverben", short: "poder, querer, deber, tener que", level: 0 },
+  { id: "preposiciones", phase: 1, title: "Grundlegende Präpositionen", short: "a, en, de, con, desde", level: 0 },
+  { id: "indefinido", phase: 1, title: "Pretérito indefinido", short: "Abgeschlossene Ereignisse erzählen", level: 1 },
+  { id: "imperfecto", phase: 1, title: "Pretérito imperfecto", short: "Beschreiben, wie etwas war", level: 0 },
+  { id: "indef-imperf", phase: 1, title: "Indefinido oder Imperfecto?", short: "Handlung und Hintergrund", level: 0 },
+  { id: "perfecto", phase: 2, title: "Pretérito perfecto", short: "Hoy he…, ya he…", level: 0 },
+  { id: "futuro", phase: 2, title: "Futuro simple", short: "Vermutungen und Zukunft", level: 0 },
+  { id: "condicional", phase: 2, title: "Condicional", short: "Wünsche und Höflichkeit", level: 0 },
+  { id: "imperativo", phase: 2, title: "Imperativo", short: "Bitten, Tipps, Anweisungen", level: 0 },
+  { id: "por-para", phase: 2, title: "Por und Para", short: "Grund, Ziel, Weg", level: 0 },
+  { id: "pronombres", phase: 2, title: "Pronomen vertiefen", short: "se lo, me la …", level: 0 },
+  { id: "subjuntivo-1", phase: 2, title: "Häufige Subjuntivo-Konstruktionen", short: "ojalá, quiero que, cuando + subj.", level: 0 },
+  { id: "pluscuam", phase: 3, title: "Pluscuamperfecto", short: "Vorvergangenheit", level: 0 },
+  { id: "cond-comp", phase: 3, title: "Condicional compuesto", short: "habría hecho", level: 0 },
+  { id: "subj-imp", phase: 3, title: "Subjuntivo imperfecto", short: "si tuviera…", level: 0 },
+  { id: "subj-perf", phase: 3, title: "Subjuntivo perfecto", short: "espero que hayas…", level: 0 },
+  { id: "idiomatico", phase: 3, title: "Idiomatische Ausdrücke", short: "Natürlich klingen", level: 0 },
+];
+
+export const serEstarLesson = {
+  title: "Ser und Estar",
+  stage: 1,
+  explanation: [
+    "Beide Verben bedeuten „sein“. Die Faustregel: **ser** beschreibt, *was* oder *wie* etwas grundsätzlich ist – Identität, Herkunft, Beruf, Charakter, Beziehung. **Estar** beschreibt, *wie* oder *wo* etwas gerade ist – Zustand, Gefühl, Ort.",
+    "Ein Ort wird fast immer mit estar angegeben – auch wenn er sich nie bewegt: *El café está en la esquina.*",
+  ],
+  examples: [
+    { es: "Carmen es mi mejor amiga.", de: "Carmen ist meine beste Freundin.", why: "Beziehung → ser" },
+    { es: "Lucía es de Santiago.", de: "Lucía kommt aus Santiago.", why: "Herkunft → ser" },
+    { es: "El parque está tranquilo hoy.", de: "Der Park ist heute ruhig.", why: "Zustand → estar" },
+    { es: "Estoy un poco cansada.", de: "Ich bin ein bisschen müde.", why: "Gefühl → estar" },
+    { es: "La librería está junto al café.", de: "Die Buchhandlung ist neben dem Café.", why: "Ort → estar" },
+  ],
+  fromText: [
+    { es: "Carmen es su mejor amiga desde la universidad", why: "ser – Beziehung" },
+    { es: "El parque está tranquilo", why: "estar – Zustand im Moment" },
+  ],
+  task: "Beschreibe in 2–3 Sätzen einen Ort, den du magst: Wo ist er, wie ist er normalerweise, und wie ist er heute (oder an einem bestimmten Tag)?",
+  later: "Stufe 3 (später): Adjektive, die mit ser und estar ihre Bedeutung ändern – ser listo (klug) / estar listo (fertig), ser aburrido / estar aburrido.",
+};
+
+/* ------------------------------------------------------------------ */
+/* Sprechen & Schreiben                                                */
+/* ------------------------------------------------------------------ */
+
+export const practicePrompts = [
+  {
+    id: "p1",
+    kind: "Persönlich",
+    prompt: "¿Tienes un lugar favorito para tomar café? Descríbelo: ¿dónde está, cómo es y qué haces allí?",
+    hintDe: "Dein Lieblingscafé: wo, wie, was du dort machst. Gut für ser/estar.",
+  },
+  {
+    id: "p2",
+    kind: "Rollenspiel",
+    prompt: "Estás en un café en Ciudad de México. Pide algo de tomar y pregunta si tienen leche de avena.",
+    hintDe: "Bestellen und nachfragen – du sprichst mit der Bedienung.",
+  },
+  {
+    id: "p3",
+    kind: "Nacherzählen",
+    prompt: "Cuenta con tus palabras qué hizo Lucía el jueves.",
+    hintDe: "Erzähle den Text nach – im Indefinido.",
+  },
+  {
+    id: "p4",
+    kind: "Eigener Gedanke",
+    prompt: "Übersetze einen Gedanken von heute: „Ich vermisse die Zeit, in der wir uns jeden Tag gesehen haben.“",
+    hintDe: "Tipp: echar de menos / extrañar (LatAm).",
+  },
+];
+
+export const sampleAnswer =
+  "Mi café favorito es en el centro. Es muy tranquilo y siempre estoy feliz allí. Ayer fui allí y leía un libro por dos horas.";
+
+export const sampleFeedback: FeedbackItem[] = [
+  {
+    original: "Mi café favorito es en el centro.",
+    corrected: "Mi café favorito está en el centro.",
+    category: "Grammatik",
+    topic: "Ser und Estar",
+    explanation: "Ortsangaben stehen mit estar – auch bei Gebäuden, die sich nie bewegen.",
+  },
+  {
+    original: "Es muy tranquilo y siempre estoy feliz allí.",
+    corrected: "Es muy tranquilo y siempre estoy feliz allí.",
+    category: "Korrekt",
+    explanation: "Richtig! „Es tranquilo“ beschreibt den Charakter des Cafés, „estoy feliz“ dein Gefühl dort.",
+  },
+  {
+    original: "Ayer fui allí y leía un libro por dos horas.",
+    corrected: "Ayer fui allí y leí un libro por dos horas.",
+    category: "Verb-/Zeitform",
+    topic: "Indefinido oder Imperfecto?",
+    explanation: "Eine abgeschlossene Handlung mit klarer Dauer („zwei Stunden“) steht im Indefinido: leí.",
+  },
+  {
+    original: "por dos horas",
+    corrected: "durante dos horas",
+    category: "Alternative",
+    explanation: "Kein Fehler – „por dos horas“ ist in Lateinamerika üblich. „Durante“ klingt etwas neutraler.",
+  },
+];
+
+export const naturalVersion =
+  "Mi café favorito está en el centro. Es muy tranquilo y allí siempre me siento bien. Ayer pasé dos horas leyendo un libro.";
+
+/* ------------------------------------------------------------------ */
+/* Fortschritt & Fehlerprofil                                          */
+/* ------------------------------------------------------------------ */
+
+export const mistakeProfile: { label: string; category: MistakeCategory; count: number; trend: "weniger" | "gleich" | "mehr"; example: string }[] = [
+  { label: "Ser und Estar", category: "Grammatik", count: 7, trend: "weniger", example: "es en el centro → está en el centro" },
+  { label: "Akzente", category: "Rechtschreibung", count: 6, trend: "gleich", example: "despues → después" },
+  { label: "Indefinido oder Imperfecto", category: "Verb-/Zeitform", count: 5, trend: "gleich", example: "leía un libro por dos horas → leí" },
+  { label: "Präpositionen a / en", category: "Präposition", count: 4, trend: "weniger", example: "voy en el parque → voy al parque" },
+  { label: "Zu viele Subjektpronomen", category: "Unnatürlich", count: 3, trend: "mehr", example: "Yo pienso que yo voy a… → Creo que voy a…" },
+];
+
+export const weekDays = [
+  { d: "L", done: true },
+  { d: "Ma", done: true },
+  { d: "Mi", done: false },
+  { d: "J", done: true, today: true },
+  { d: "V", done: false },
+  { d: "S", done: false },
+  { d: "D", done: false },
+];
