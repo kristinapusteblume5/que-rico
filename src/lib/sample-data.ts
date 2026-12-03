@@ -6,6 +6,7 @@ import type {
   FeedbackItem,
   GrammarTopic,
   MistakeCategory,
+  PartOfSpeech,
   VerbForms,
   Vocab,
 } from "./types";
@@ -629,4 +630,122 @@ export const weekDays = [
   { d: "V", done: false },
   { d: "S", done: false },
   { d: "D", done: false },
+];
+
+/* ------------------------------------------------------------------ */
+/* Vokabelpakete – thematisch, mit kleiner Szene als Zusammenhang      */
+/* ------------------------------------------------------------------ */
+
+export interface PackWord {
+  es: string;
+  de: string;
+  pos: PartOfSpeech;
+  ex: string;
+  exDe: string;
+  note?: string; // regionale Variante o. Ä.
+}
+
+export interface VocabPack {
+  id: string;
+  title: string;
+  titleDe: string;
+  theme: string;
+  level: string;
+  tone: "lime" | "green" | "blue" | "clay";
+  scene: string;
+  sceneDe: string;
+  words: PackWord[];
+  learned?: number; // Beispiel-Fortschritt
+}
+
+export const packs: VocabPack[] = [
+  {
+    id: "en-el-cafe",
+    title: "En el café",
+    titleDe: "Im Café",
+    theme: "Cafés & Alltagsmomente",
+    level: "A2",
+    tone: "clay",
+    scene:
+      "—¿Tienen leche de avena? —Sí, claro. —Entonces un café con leche de avena, sin azúcar y para llevar. … Al final, Lucía se queda una hora más. Cuando ya está llena, le pregunta al mesero: «¿Cuánto le debo?»",
+    sceneDe:
+      "„Habt ihr Hafermilch?“ – „Ja, klar.“ – „Dann einen Milchkaffee mit Hafermilch, ohne Zucker, zum Mitnehmen.“ … Am Ende bleibt Lucía noch eine Stunde. Als sie satt ist, fragt sie den Kellner: „Was schulde ich Ihnen?“",
+    learned: 3,
+    words: [
+      { es: "la cuenta", de: "die Rechnung", pos: "Substantiv", ex: "¿Nos trae la cuenta, por favor?", exDe: "Bringen Sie uns bitte die Rechnung?" },
+      { es: "para llevar", de: "zum Mitnehmen", pos: "Ausdruck", ex: "Un café con leche para llevar, por favor.", exDe: "Einen Milchkaffee zum Mitnehmen, bitte." },
+      { es: "el mesero / la mesera", de: "der Kellner / die Kellnerin", pos: "Substantiv", ex: "El mesero nos recomendó el pastel de la casa.", exDe: "Der Kellner hat uns den Kuchen des Hauses empfohlen.", note: "Spanien: el camarero / la camarera" },
+      { es: "la leche de avena", de: "die Hafermilch", pos: "Substantiv", ex: "¿Tienen leche de avena?", exDe: "Habt ihr Hafermilch?" },
+      { es: "sin azúcar", de: "ohne Zucker", pos: "Ausdruck", ex: "Lo quiero sin azúcar, gracias.", exDe: "Ich möchte ihn ohne Zucker, danke." },
+      { es: "¿Cuánto le debo?", de: "Was schulde ich Ihnen?", pos: "Ausdruck", ex: "Disculpe, ¿cuánto le debo?", exDe: "Entschuldigung, was schulde ich Ihnen?" },
+      { es: "el pan dulce", de: "süßes Gebäck", pos: "Substantiv", ex: "En México, el café se acompaña con pan dulce.", exDe: "In Mexiko isst man süßes Gebäck zum Kaffee.", note: "vor allem Mexiko und Mittelamerika" },
+      { es: "estar lleno / llena", de: "satt sein", pos: "Ausdruck", ex: "Gracias, ya estoy llena.", exDe: "Danke, ich bin schon satt." },
+    ],
+  },
+  {
+    id: "sentimientos",
+    title: "Sentimientos",
+    titleDe: "Gefühle",
+    theme: "Gefühle & Emotionen",
+    level: "A2–B1",
+    tone: "lime",
+    scene:
+      "Esta semana estoy un poco abrumada. Extraño a mis amigas y tengo miedo de no tener tiempo para nada. Pero hoy me escribió Carmen, y me alegré tanto que me emocioné. Ahora estoy de buen humor y solo quiero un poco de tranquilidad.",
+    sceneDe:
+      "Diese Woche bin ich etwas überfordert. Ich vermisse meine Freundinnen und habe Angst, für nichts Zeit zu haben. Aber heute hat Carmen mir geschrieben, und ich habe mich so gefreut, dass ich gerührt war. Jetzt habe ich gute Laune und will nur ein bisschen Ruhe.",
+    words: [
+      { es: "sentirse bien / mal", de: "sich gut / schlecht fühlen", pos: "Verb", ex: "Hoy me siento mucho mejor.", exDe: "Heute fühle ich mich viel besser." },
+      { es: "extrañar", de: "vermissen", pos: "Verb", ex: "Extraño a mis amigas.", exDe: "Ich vermisse meine Freundinnen.", note: "Spanien: echar de menos" },
+      { es: "estar abrumado / abrumada", de: "überfordert sein", pos: "Ausdruck", ex: "Esta semana estoy un poco abrumada.", exDe: "Diese Woche bin ich etwas überfordert." },
+      { es: "alegrarse de", de: "sich freuen über", pos: "Verb", ex: "Me alegro de verte.", exDe: "Ich freue mich, dich zu sehen." },
+      { es: "tener miedo de", de: "Angst haben vor", pos: "Ausdruck", ex: "Tengo miedo de equivocarme.", exDe: "Ich habe Angst, mich zu irren." },
+      { es: "estar de buen humor", de: "gute Laune haben", pos: "Ausdruck", ex: "Hoy estás de buen humor, ¿no?", exDe: "Du hast heute gute Laune, oder?" },
+      { es: "la tranquilidad", de: "die Ruhe", pos: "Substantiv", ex: "Necesito un poco de tranquilidad.", exDe: "Ich brauche ein bisschen Ruhe." },
+      { es: "emocionarse", de: "gerührt sein, sich begeistern", pos: "Verb", ex: "Me emocioné al leer su carta.", exDe: "Ich war gerührt, als ich ihren Brief las." },
+    ],
+  },
+  {
+    id: "de-viaje",
+    title: "De viaje",
+    titleDe: "Unterwegs",
+    theme: "Reisen & neue Orte",
+    level: "A2–B1",
+    tone: "blue",
+    scene:
+      "En Oaxaca, Valentina perdió el autobús y se perdió en el mercado con todo su equipaje. Una señora le recomendó un alojamiento barato cerca del centro. Desde la terraza había una vista increíble. Al día siguiente compró un boleto de ida y vuelta a la costa.",
+    sceneDe:
+      "In Oaxaca hat Valentina den Bus verpasst und sich mit ihrem ganzen Gepäck auf dem Markt verlaufen. Eine Frau empfahl ihr eine günstige Unterkunft nahe dem Zentrum. Von der Terrasse aus hatte man eine unglaubliche Aussicht. Am nächsten Tag kaufte sie ein Ticket hin und zurück an die Küste.",
+    words: [
+      { es: "el equipaje", de: "das Gepäck", pos: "Substantiv", ex: "¿Dónde puedo dejar el equipaje?", exDe: "Wo kann ich das Gepäck lassen?" },
+      { es: "perder el autobús", de: "den Bus verpassen", pos: "Ausdruck", ex: "Perdí el autobús y tuve que esperar una hora.", exDe: "Ich habe den Bus verpasst und musste eine Stunde warten.", note: "Mexiko oft: el camión" },
+      { es: "perderse", de: "sich verlaufen", pos: "Verb", ex: "Nos perdimos en el mercado.", exDe: "Wir haben uns auf dem Markt verlaufen." },
+      { es: "el alojamiento", de: "die Unterkunft", pos: "Substantiv", ex: "Buscamos un alojamiento cerca del centro.", exDe: "Wir suchen eine Unterkunft nahe dem Zentrum." },
+      { es: "el boleto", de: "die Fahrkarte, das Ticket", pos: "Substantiv", ex: "Un boleto a Puebla, por favor.", exDe: "Ein Ticket nach Puebla, bitte.", note: "Spanien: el billete" },
+      { es: "de ida y vuelta", de: "hin und zurück", pos: "Ausdruck", ex: "Quiero un boleto de ida y vuelta.", exDe: "Ich möchte ein Ticket hin und zurück." },
+      { es: "recomendar", de: "empfehlen", pos: "Verb", ex: "¿Qué lugar me recomiendas?", exDe: "Welchen Ort empfiehlst du mir?" },
+      { es: "la vista", de: "die Aussicht", pos: "Substantiv", ex: "Desde aquí hay una vista increíble.", exDe: "Von hier hat man eine unglaubliche Aussicht." },
+    ],
+  },
+  {
+    id: "en-la-cocina",
+    title: "En la cocina",
+    titleDe: "In der Küche",
+    theme: "Essen & Kochen",
+    level: "A2",
+    tone: "green",
+    scene:
+      "Esta receta es de mi abuela. Primero picas la cebolla y el tomate. Mientras hierve el agua, calientas la sartén. Después dejas la salsa a fuego lento veinte minutos. Al final, la pruebas… ¡y qué rica está!",
+    sceneDe:
+      "Dieses Rezept ist von meiner Großmutter. Zuerst hackst du Zwiebel und Tomate. Während das Wasser kocht, machst du die Pfanne heiß. Dann lässt du die Soße zwanzig Minuten bei schwacher Hitze köcheln. Zum Schluss probierst du sie … und wie lecker sie ist!",
+    words: [
+      { es: "la receta", de: "das Rezept", pos: "Substantiv", ex: "Esta receta es de mi abuela.", exDe: "Dieses Rezept ist von meiner Großmutter." },
+      { es: "picar", de: "klein schneiden, hacken", pos: "Verb", ex: "Pica la cebolla muy fina.", exDe: "Hack die Zwiebel sehr fein." },
+      { es: "hervir", de: "kochen (Flüssigkeit)", pos: "Verb", ex: "Cuando hierve el agua, añade la sal.", exDe: "Wenn das Wasser kocht, gib das Salz dazu." },
+      { es: "la sartén", de: "die Pfanne", pos: "Substantiv", ex: "Calienta un poco de aceite en la sartén.", exDe: "Erhitz etwas Öl in der Pfanne.", note: "in Teilen Lateinamerikas: el sartén" },
+      { es: "a fuego lento", de: "bei schwacher Hitze", pos: "Ausdruck", ex: "Deja la salsa a fuego lento.", exDe: "Lass die Soße bei schwacher Hitze köcheln." },
+      { es: "el tomate", de: "die Tomate", pos: "Substantiv", ex: "Corta el tomate en cubitos.", exDe: "Schneid die Tomate in Würfel.", note: "Mexiko: el jitomate" },
+      { es: "probar", de: "probieren, kosten", pos: "Verb", ex: "¿Quieres probar la sopa?", exDe: "Möchtest du die Suppe probieren?" },
+      { es: "estar rico / rica", de: "lecker sein", pos: "Ausdruck", ex: "¡Qué rica está la salsa!", exDe: "Wie lecker die Soße ist!" },
+    ],
+  },
 ];

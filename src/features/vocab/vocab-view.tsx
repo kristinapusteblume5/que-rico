@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BottomSheet, ButtonLink, cx, Highlight, Icon, Orb, Sheet, SheetTitle } from "@/components/ui";
-import { collection, reviewStats, verbs } from "@/lib/sample-data";
+import { collection, packs, reviewStats, verbs } from "@/lib/sample-data";
 import { speak } from "@/lib/speak";
 import type { Vocab } from "@/lib/types";
 import { VerbCard } from "./verb-card";
@@ -66,6 +67,31 @@ export function VocabView() {
           </div>
         ))}
       </div>
+
+      <div className="mx-5 mt-7 flex items-baseline justify-between">
+        <h2 className="text-[28px] italic">Vokabelpakete</h2>
+        <span className="text-[13px] text-sage">nach Themen</span>
+      </div>
+      <ul className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
+        {packs.map((p) => (
+          <li key={p.id} className="w-[200px] shrink-0 snap-start">
+            <Link href={`/vokabeln/pakete/${p.id}`} className="relative block h-[176px] overflow-hidden rounded-[28px] bg-paper p-4">
+              <span className="absolute -right-6 -top-6 opacity-90">
+                <Orb tone={p.tone} size={90} />
+              </span>
+              <span className="relative block text-[12px] font-semibold text-sage">{p.theme}</span>
+              <span className="relative mt-8 block font-serif text-[28px] leading-none">{p.title}</span>
+              <span className="relative block font-serif text-[16px] italic text-sage">{p.titleDe}</span>
+              <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[12px] text-sage">
+                <span>
+                  {p.words.length} Wörter · {p.level}
+                </span>
+                {p.learned ? <span className="rounded-full bg-lime px-2 py-0.5 font-semibold text-forest">läuft</span> : <Icon name="chevron" size={16} />}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <Sheet className="mt-5">
         <SheetTitle aside={`${collection.length} Einträge`}>Sammlung</SheetTitle>

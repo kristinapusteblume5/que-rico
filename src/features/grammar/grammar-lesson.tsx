@@ -10,6 +10,99 @@ const md = (s: string) =>
     p.startsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") ? <em key={i}>{p.slice(1, -1)}</em> : p,
   );
 
+type Card = {
+  w: string;
+  tone: "blue" | "lime";
+  items: string[];
+  forms: [string, string][];
+  past: string;
+};
+
+const CARDS: Card[] = [
+  {
+    w: "ser",
+    tone: "blue",
+    items: ["Identität", "Herkunft", "Beruf", "Charakter", "Beziehung"],
+    forms: [
+      ["yo", "soy"],
+      ["tú", "eres"],
+      ["él/ella", "es"],
+      ["nosotros", "somos"],
+      ["vosotros", "sois"],
+      ["ellos", "son"],
+    ],
+    past: "fui · era",
+  },
+  {
+    w: "estar",
+    tone: "lime",
+    items: ["Zustand", "Gefühl", "Ort – auch bei Dingen, die sich nie bewegen"],
+    forms: [
+      ["yo", "estoy"],
+      ["tú", "estás"],
+      ["él/ella", "está"],
+      ["nosotros", "estamos"],
+      ["vosotros", "estáis"],
+      ["ellos", "están"],
+    ],
+    past: "estuve · estaba",
+  },
+];
+
+/** Wendekarte: vorne Verwendung, hinten Konjugation (Presente + Vergangenheit). */
+function FlipCard({ card }: { card: Card }) {
+  const [flipped, setFlipped] = useState(false);
+  const face = "absolute inset-0 overflow-hidden rounded-[28px] p-4 [backface-visibility:hidden]";
+  return (
+    <button
+      type="button"
+      onClick={() => setFlipped((f) => !f)}
+      aria-pressed={flipped}
+      aria-label={`${card.w}: ${flipped ? "Verwendung zeigen" : "Konjugation zeigen"}`}
+      className="relative h-[236px] w-full text-left [perspective:900px]"
+    >
+      <span
+        className="absolute inset-0 transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
+        style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
+      >
+        {/* Vorderseite */}
+        <span className={`${face} bg-paper`}>
+          <span className="absolute -right-5 -top-5 opacity-90">
+            <Orb tone={card.tone} size={80} />
+          </span>
+          <span className="relative block font-serif text-[34px] leading-none">{card.w}</span>
+          <span className="relative mt-2 block text-[14px] leading-[1.7]">
+            {card.items.map((x) => (
+              <span key={x} className="block">
+                {x}
+              </span>
+            ))}
+          </span>
+          <span className="absolute bottom-3.5 right-4 text-[12px] font-semibold text-sage">↻ Formen</span>
+        </span>
+        {/* Rückseite */}
+        <span className={`${face} bg-forest text-paper [transform:rotateY(180deg)]`}>
+          <span className="flex items-baseline justify-between">
+            <span className="font-serif text-[28px] leading-none text-lime">{card.w}</span>
+            <span className="text-[11px] text-[#c9d6cd]">Presente</span>
+          </span>
+          <span className="mt-2 block space-y-[3px]">
+            {card.forms.map(([p, f]) => (
+              <span key={p} className="flex items-baseline justify-between gap-2">
+                <span className="text-[11px] text-[#c9d6cd]">{p}</span>
+                <span className="font-serif text-[18px] leading-tight">{f}</span>
+              </span>
+            ))}
+          </span>
+          <span className="mt-2 block border-t border-white/15 pt-1.5 text-[11px] text-[#c9d6cd]">
+            Vergangenheit: <span className="text-paper">{card.past}</span>
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function GrammarLesson() {
   const [text, setText] = useState("");
   return (
@@ -36,23 +129,11 @@ export function GrammarLesson() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-2.5">
-          {[
-            { w: "ser", tone: "blue" as const, items: ["Identität", "Herkunft", "Beruf", "Charakter", "Beziehung"] },
-            { w: "estar", tone: "lime" as const, items: ["Zustand", "Gefühl", "Ort – auch bei Dingen, die sich nie bewegen"] },
-          ].map((c) => (
-            <section key={c.w} className="relative overflow-hidden rounded-[28px] bg-paper p-4">
-              <span className="absolute -right-5 -top-5 opacity-90">
-                <Orb tone={c.tone} size={80} />
-              </span>
-              <p className="relative font-serif text-[34px] leading-none">{c.w}</p>
-              <ul className="relative mt-2 text-[14px] leading-[1.7]">
-                {c.items.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </section>
+          {CARDS.map((c) => (
+            <FlipCard key={c.w} card={c} />
           ))}
         </div>
+        <p className="mt-2 text-center text-[12px] text-sage">Tippe auf eine Karte, um sie umzudrehen.</p>
       </div>
 
       <section className="mx-3 mt-3.5 rounded-[34px] bg-paper px-5 py-5">
