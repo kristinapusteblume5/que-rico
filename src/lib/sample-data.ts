@@ -319,7 +319,34 @@ const mariposas: Article = {
   questions: ["¿Dónde se conocieron Camila y Mateo?", "¿Qué le propone Mateo?", "¿Cómo te sientes tú cuando alguien te gusta?"],
 };
 
-export const articles: Article[] = [todayArticle, laSobremesa, elMercado, caminar, primerViaje, mariposas];
+const despuesDelBaile: Article = {
+  slug: "despues-del-baile",
+  title: "Después del baile",
+  kicker: "Kurzgeschichte",
+  intro: "Camila und Mateo gehen zum Salsa-Abend. Viel Chemie, eine Taxifahrt – und eine Frage vor der Haustür.",
+  topics: ["Liebe & Flirten", "Ausgehen"],
+  level: "A2–B1",
+  minutes: 2,
+  region: "latam",
+  paragraphs: [
+    "El viernes, Camila y Mateo van a una noche de salsa. Él no baila muy bien, pero tiene algo… Cada vez que la [[mira a los ojos|mirar a los ojos]], ella siente pura [[química|la química]]. Daniela, desde la barra, le grita: «¡Ese chico [[está buenísimo|estar bueno]]!».",
+    "En la última canción, él [[se acerca|acercarse]] despacio. «[[Me tienes loco|tener loco a alguien]]», le dice al oído. Ella no contesta: lo besa. En el taxi se [[comen a besos|comerse a besos]], y el taxista, muy discreto, sube la música.",
+    "Frente a su casa, Mateo pregunta, un poco nervioso: «¿Me puedo [[quedar a dormir|quedarse a dormir]]?». Camila sonríe: «Solo si mañana me haces el desayuno». Lo que pasa después se queda entre ellos. Solo una cosa: el lunes, Daniela ve un [[chupetón|el chupetón]] en el cuello de su amiga y no para de reírse.",
+  ],
+  tokens: {
+    "mirar a los ojos": { lemma: "mirar a los ojos", de: "in die Augen schauen", pos: "Ausdruck", context: "„la mira a los ojos“ = er schaut ihr in die Augen. „la“ = sie (Camila).", example: "Mírame a los ojos y dímelo.", exampleDe: "Schau mir in die Augen und sag es mir.", isNew: true },
+    "la química": { lemma: "la química", de: "die Chemie (zwischen zwei Menschen)", pos: "Substantiv", context: "Wie auf Deutsch: wenn es zwischen zwei Menschen funkt.", example: "Entre nosotros hay mucha química.", exampleDe: "Zwischen uns stimmt die Chemie total.", isNew: true },
+    "estar bueno": { lemma: "estar bueno / buena", de: "heiß sein, gut aussehen (umgangssprachlich)", pos: "Ausdruck", context: "Mit estar geht es ums Aussehen: „está buenísimo“ = er ist richtig heiß. Ziemlich direkt – eher unter Freundinnen.", example: "¿Viste al nuevo vecino? Está bueno, ¿eh?", exampleDe: "Hast du den neuen Nachbarn gesehen? Der ist heiß, oder?", isNew: true, regionNote: "Achtung: „es bueno“ heißt einfach „er ist ein guter Mensch“." },
+    acercarse: { lemma: "acercarse (a)", de: "näherkommen, sich nähern", pos: "Verb", context: "„se acerca despacio“ = er kommt langsam näher.", example: "Se acercó y me susurró algo al oído.", exampleDe: "Er kam näher und flüsterte mir etwas ins Ohr.", isNew: true },
+    "tener loco a alguien": { lemma: "tener loco / loca a alguien", de: "jemanden verrückt machen", pos: "Ausdruck", context: "„Me tienes loco“ = Du machst mich verrückt (vor Verlangen oder Verliebtheit). Eine Frau sagt: „Me tienes loca“.", example: "Me tienes loca, ¿lo sabías?", exampleDe: "Du machst mich verrückt, wusstest du das?", isNew: true },
+    "comerse a besos": { lemma: "comerse a besos", de: "sich wild küssen, knutschen", pos: "Ausdruck", context: "Wörtlich: sich mit Küssen auffressen.", example: "Se comieron a besos en la puerta.", exampleDe: "Sie haben sich an der Tür wild geküsst.", isNew: true },
+    "quedarse a dormir": { lemma: "quedarse a dormir", de: "über Nacht bleiben", pos: "Ausdruck", context: "„¿Me puedo quedar a dormir?“ = Darf ich über Nacht bleiben?", example: "Si quieres, te puedes quedar a dormir.", exampleDe: "Wenn du willst, kannst du über Nacht bleiben.", isNew: true },
+    "el chupetón": { lemma: "el chupetón", de: "der Knutschfleck", pos: "Substantiv", context: "Kommt von chupar = saugen.", example: "¡Tienes un chupetón en el cuello!", exampleDe: "Du hast einen Knutschfleck am Hals!", isNew: true, regionNote: "Argentinien/Uruguay: el chupón" },
+  },
+  questions: ["¿Adónde van Camila y Mateo el viernes?", "¿Qué pasa en el taxi?", "¿Qué frase del texto te parece la más coqueta? ¿Por qué?"],
+};
+
+export const articles: Article[] = [todayArticle, laSobremesa, elMercado, caminar, primerViaje, mariposas, despuesDelBaile];
 
 /* ------------------------------------------------------------------ */
 /* Vokabeln                                                            */
@@ -846,6 +873,34 @@ export const packs: VocabPack[] = [
       { es: "abrazar", de: "umarmen", pos: "Verb", ex: "Me abrazó muy fuerte.", exDe: "Er hat mich ganz fest umarmt." },
       { es: "ponerse rojo / roja", de: "rot werden", pos: "Ausdruck", ex: "Cuando me sonríe, me pongo roja.", exDe: "Wenn er mich anlächelt, werde ich rot." },
       { es: "verse guapo / guapa", de: "gut aussehen", pos: "Ausdruck", ex: "¡Qué guapa te ves hoy!", exDe: "Du siehst heute aber gut aus!", note: "Lateinamerika: „te ves“; Spanien eher „estás guapa“" },
+    ],
+  },
+  {
+    id: "picante",
+    title: "Picante",
+    titleDe: "Ein bisschen spicy",
+    theme: "Anziehung, Knistern & Küsse",
+    level: "B1",
+    tone: "clay",
+    scene:
+      "—Me encanta tu mirada. —¿Ah, sí? —Sí… y entre nosotros hay mucha química, ¿no crees? —Puede ser. Acércate. … Se comen a besos en el sofá. Más tarde, acurrucados, ella le dice: «Me tienes loca». Él sonríe: «¿Me quedo a dormir?».",
+    sceneDe:
+      "„Ich liebe deinen Blick.“ – „Ach ja?“ – „Ja … und zwischen uns stimmt die Chemie, findest du nicht?“ – „Kann sein. Komm näher.“ … Sie knutschen wild auf dem Sofa. Später, aneinandergekuschelt, sagt sie: „Du machst mich verrückt.“ Er lächelt: „Bleibe ich über Nacht?“",
+    words: [
+      { es: "estar bueno / buena", de: "heiß sein (umgangssprachlich)", pos: "Ausdruck", ex: "Tu amigo está buenísimo.", exDe: "Dein Freund ist richtig heiß.", note: "direkt – eher unter Freundinnen; „es bueno“ = er ist ein guter Mensch" },
+      { es: "me tienes loco / loca", de: "du machst mich verrückt", pos: "Ausdruck", ex: "No sé qué me hiciste, pero me tienes loca.", exDe: "Ich weiß nicht, was du mit mir gemacht hast, aber du machst mich verrückt." },
+      { es: "la química", de: "die Chemie (zwischen zwei Menschen)", pos: "Substantiv", ex: "Entre nosotros hay mucha química.", exDe: "Zwischen uns stimmt die Chemie total." },
+      { es: "la mirada", de: "der Blick", pos: "Substantiv", ex: "Me encanta tu mirada.", exDe: "Ich liebe deinen Blick." },
+      { es: "hacer ojitos", de: "schöne Augen machen", pos: "Ausdruck", ex: "Toda la noche me estuvo haciendo ojitos.", exDe: "Den ganzen Abend hat er mir schöne Augen gemacht.", note: "vor allem Lateinamerika" },
+      { es: "acercarse", de: "näherkommen", pos: "Verb", ex: "Acércate un poquito más.", exDe: "Komm ein bisschen näher." },
+      { es: "susurrar al oído", de: "ins Ohr flüstern", pos: "Ausdruck", ex: "Me susurró algo al oído y me puse roja.", exDe: "Er flüsterte mir etwas ins Ohr und ich wurde rot." },
+      { es: "seducir", de: "verführen", pos: "Verb", ex: "¿Me estás intentando seducir?", exDe: "Versuchst du gerade, mich zu verführen?" },
+      { es: "comerse a besos", de: "sich wild küssen, knutschen", pos: "Ausdruck", ex: "Nos comimos a besos en el taxi.", exDe: "Wir haben im Taxi wild rumgeknutscht." },
+      { es: "acurrucarse", de: "sich ankuscheln", pos: "Verb", ex: "Nos acurrucamos en el sofá a ver una peli.", exDe: "Wir haben uns auf dem Sofa angekuschelt und einen Film geschaut." },
+      { es: "quedarse a dormir", de: "über Nacht bleiben", pos: "Ausdruck", ex: "¿Te quieres quedar a dormir?", exDe: "Willst du über Nacht bleiben?" },
+      { es: "tener ganas de ti", de: "Lust auf dich haben", pos: "Ausdruck", ex: "Tengo muchas ganas de verte… y de ti.", exDe: "Ich habe große Lust, dich zu sehen … und auf dich." },
+      { es: "me prendes", de: "du machst mich an", pos: "Ausdruck", ex: "No me mires así, que me prendes.", exDe: "Schau mich nicht so an, das macht mich an.", note: "Mexiko, umgangssprachlich und direkt" },
+      { es: "el chupetón", de: "der Knutschfleck", pos: "Substantiv", ex: "¡Tienes un chupetón en el cuello!", exDe: "Du hast einen Knutschfleck am Hals!", note: "Argentinien/Uruguay: el chupón" },
     ],
   },
 ];
