@@ -556,16 +556,16 @@ export const verbs: Record<string, VerbForms> = {
 /* ------------------------------------------------------------------ */
 
 export const grammarTopics: GrammarTopic[] = [
-  { id: "presente", phase: 1, title: "Presente", short: "Regelmäßige und wichtige unregelmäßige Verben", level: 2 },
-  { id: "ser-estar", phase: 1, title: "Ser und Estar", short: "Wesen oder Zustand – die zwei Arten von „sein“", level: 1, current: true },
-  { id: "tener-hay", phase: 1, title: "Tener und Hay", short: "Haben, es gibt, tener que", level: 2 },
-  { id: "reflexivos", phase: 1, title: "Reflexive Verben", short: "levantarse, sentirse, acordarse …", level: 1 },
-  { id: "ir-a", phase: 1, title: "Ir a + Infinitiv", short: "Über Pläne sprechen", level: 3 },
-  { id: "preguntas", phase: 1, title: "Fragen und Verneinung", short: "¿Qué? ¿Cuándo? nunca, nadie, nada", level: 2 },
-  { id: "gustar", phase: 1, title: "Gustar & Co.", short: "me gusta, me encanta, me interesa", level: 1 },
+  { id: "presente", phase: 1, title: "Presente", short: "Regelmäßige und wichtige unregelmäßige Verben", level: 0 },
+  { id: "ser-estar", phase: 1, title: "Ser und Estar", short: "Wesen oder Zustand – die zwei Arten von „sein“", level: 0 },
+  { id: "tener-hay", phase: 1, title: "Tener und Hay", short: "Haben, es gibt, tener que", level: 0 },
+  { id: "reflexivos", phase: 1, title: "Reflexive Verben", short: "levantarse, sentirse, acordarse …", level: 0 },
+  { id: "ir-a", phase: 1, title: "Ir a + Infinitiv", short: "Über Pläne sprechen", level: 0 },
+  { id: "preguntas", phase: 1, title: "Fragen und Verneinung", short: "¿Qué? ¿Cuándo? nunca, nadie, nada", level: 0 },
+  { id: "gustar", phase: 1, title: "Gustar & Co.", short: "me gusta, me encanta, me interesa", level: 0 },
   { id: "modales", phase: 1, title: "Modalverben", short: "poder, querer, deber, tener que", level: 0 },
   { id: "preposiciones", phase: 1, title: "Grundlegende Präpositionen", short: "a, en, de, con, desde", level: 0 },
-  { id: "indefinido", phase: 1, title: "Pretérito indefinido", short: "Abgeschlossene Ereignisse erzählen", level: 1 },
+  { id: "indefinido", phase: 1, title: "Pretérito indefinido", short: "Abgeschlossene Ereignisse erzählen", level: 0 },
   { id: "imperfecto", phase: 1, title: "Pretérito imperfecto", short: "Beschreiben, wie etwas war", level: 0 },
   { id: "indef-imperf", phase: 1, title: "Indefinido oder Imperfecto?", short: "Handlung und Hintergrund", level: 0 },
   { id: "perfecto", phase: 2, title: "Pretérito perfecto", short: "Hoy he…, ya he…", level: 0 },
@@ -582,27 +582,6 @@ export const grammarTopics: GrammarTopic[] = [
   { id: "idiomatico", phase: 3, title: "Idiomatische Ausdrücke", short: "Natürlich klingen", level: 0 },
 ];
 
-export const serEstarLesson = {
-  title: "Ser und Estar",
-  stage: 1,
-  explanation: [
-    "Beide Verben bedeuten „sein“. Die Faustregel: **ser** beschreibt, *was* oder *wie* etwas grundsätzlich ist – Identität, Herkunft, Beruf, Charakter, Beziehung. **Estar** beschreibt, *wie* oder *wo* etwas gerade ist – Zustand, Gefühl, Ort.",
-    "Ein Ort wird fast immer mit estar angegeben – auch wenn er sich nie bewegt: *El café está en la esquina.*",
-  ],
-  examples: [
-    { es: "Carmen es mi mejor amiga.", de: "Carmen ist meine beste Freundin.", why: "Beziehung → ser" },
-    { es: "Lucía es de Santiago.", de: "Lucía kommt aus Santiago.", why: "Herkunft → ser" },
-    { es: "El parque está tranquilo hoy.", de: "Der Park ist heute ruhig.", why: "Zustand → estar" },
-    { es: "Estoy un poco cansada.", de: "Ich bin ein bisschen müde.", why: "Gefühl → estar" },
-    { es: "La librería está junto al café.", de: "Die Buchhandlung ist neben dem Café.", why: "Ort → estar" },
-  ],
-  fromText: [
-    { es: "Carmen es su mejor amiga desde la universidad", why: "ser – Beziehung" },
-    { es: "El parque está tranquilo", why: "estar – Zustand im Moment" },
-  ],
-  task: "Beschreibe in 2–3 Sätzen einen Ort, den du magst: Wo ist er, wie ist er normalerweise, und wie ist er heute (oder an einem bestimmten Tag)?",
-  later: "Stufe 3 (später): Adjektive, die mit ser und estar ihre Bedeutung ändern – ser listo (klug) / estar listo (fertig), ser aburrido / estar aburrido.",
-};
 
 /* ------------------------------------------------------------------ */
 /* Sprechen & Schreiben                                                */

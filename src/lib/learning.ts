@@ -1,8 +1,8 @@
 // Lernlogik: Was steht heute an? Welche Wörter kommen in die Wiederholung?
 // Verbindet Beispielinhalte mit dem gespeicherten Lernstand.
 
-import { dayKey, dueWords, newWords, stateOf, type Progress } from "./progress.ts";
-import { articles, collection, packs, reviewSession, type ReviewCard, type VocabPack } from "./sample-data.ts";
+import { dayKey, dueWords, grammarLevel, newWords, stateOf, type Progress } from "./progress.ts";
+import { articles, collection, grammarTopics, packs, reviewSession, type ReviewCard, type VocabPack } from "./sample-data.ts";
 import type { Article, Vocab } from "./types.ts";
 
 export const NEW_PER_DAY = 5;
@@ -65,21 +65,121 @@ export function dueToday(p: Progress, now = new Date()) {
   return dueWords(p, allVocab(p), now).slice(0, REVIEW_LIMIT);
 }
 
-/** Karten für die Wiederholung: erst fällige, dann noch nicht gelernte neue Wörter. */
-export function buildQueue(p: Progress, now = new Date()): ReviewCard[] {
-  const fresh = todaysNewWords(p, now).filter((v) => !p.srs[v.id]);
-  const words = [...dueToday(p, now), ...fresh];
-  return words.map((v, i) => {
+export type QueueMode = "neu" | "faellig" | "alle";
+
+/** Karten für eine Sitzung: neue Wörter (noch nie gesehen) und/oder fällige Wiederholungen. */
+export function buildQueue(p: Progress, now = new Date(), mode: QueueMode = "alle", limit = REVIEW_LIMIT): ReviewCard[] {
+  const fresh = mode === "faellig" ? [] : todaysNewWords(p, now).filter((v) => !p.srs[v.id]);
+  const due = mode === "neu" ? [] : dueToday(p, now).slice(0, limit);
+  const freshCards: ReviewCard[] = fresh.map((v) => ({ kind: "es-de", vocab: v }));
+  const dueCards: ReviewCard[] = due.map((v, i) => {
     const preset = reviewSession.find((c) => c.vocab.id === v.id);
     if (preset) return { ...preset, vocab: v };
-    const st = stateOf(p, v, now);
-    // Neue Wörter zuerst erkennen, bekannte auch selbst eingeben
-    if (st.isNew || i % 2 === 0) return { kind: "es-de", vocab: v } as ReviewCard;
-    const bare = v.es.replace(/^(el|la|los|las) /, "");
-    return { kind: "de-es", vocab: v, answers: [v.es, bare, ...v.es.split(" / ")] } as ReviewCard;
+    // abwechselnd: Spanisch → Deutsch und Deutsch → Spanisch
+    return i % 2 === 0 ? { kind: "es-de", vocab: v } : { kind: "de-es", vocab: v, answers: [v.es] };
   });
+  return [...freshCards, ...dueCards];
 }
 
 export function activeVocabCount(p: Progress) {
   return allVocab(p).filter((v) => stateOf(p, v).stage >= 4).length;
+}
+
+/** Aktuelles Grammatikthema: das erste aus Phase 1, das noch nicht abgeschlossen ist. */
+export function currentGrammarTopic(p: Progress) {
+  const phase1 = grammarTopics.filter((t) => t.phase === 1);
+  return phase1.find((t) => grammarLevel(p, t.id) === 0) ?? phase1[phase1.length - 1];
+}
+
+/* ----------------------------- Tageslektion ----------------------------- */
+
+export type StepId = "neu" | "wiederholen" | "lesen" | "grammatik" | "sprechen";
+export type LessonMode = "short" | "full";
+
+export interface DailyStep {
+  id: StepId;
+  title: string;
+  detail: string;
+  href: string;
+  path: string; // ohne Parameter, zum Erkennen der aktuellen Seite
+  minutes: number;
+  done: boolean;
+  value: string;
+  unit: string;
+}
+
+/** Die Schritte des Tages: kurz (ca. 5 Min.) oder komplett (ca. 15 Min.). */
+export function dailySteps(p: Progress, mode: LessonMode, now = new Date()): DailyStep[] {
+  const today = dayKey(now);
+  const log = p.log[today] ?? [];
+  const fresh = todaysNewWords(p, now);
+  const freshDone = fresh.filter((v) => p.srs[v.id]).length;
+  const due = dueToday(p, now).length;
+  const article = todaysArticle(p, now);
+  const read = p.read[article.slug] === today;
+  const grammar = currentGrammarTopic(p);
+  const reviewLimit = mode === "short" ? 10 : REVIEW_LIMIT;
+  const all: (DailyStep & { short: boolean })[] = [
+    {
+      id: "neu",
+      title: "Neue Wörter",
+      detail: fresh.slice(0, 3).map((v) => v.es).join(", ") + (fresh.length > 3 ? " …" : ""),
+      href: "/vokabeln/wiederholen?modus=neu",
+      path: "/vokabeln/wiederholen",
+      minutes: 2,
+      done: fresh.length === 0 || freshDone === fresh.length,
+      value: `${freshDone} / ${fresh.length}`,
+      unit: "gelernt",
+      short: false,
+    },
+    {
+      id: "wiederholen",
+      title: "Wiederholen",
+      detail: due ? "Karteikarten wischen" : "alles wiederholt",
+      href: `/vokabeln/wiederholen?modus=faellig&n=${reviewLimit}`,
+      path: "/vokabeln/wiederholen",
+      minutes: mode === "short" ? 2 : 4,
+      done: due === 0,
+      value: String(Math.min(due, reviewLimit)),
+      unit: "fällig",
+      short: true,
+    },
+    {
+      id: "lesen",
+      title: "Lesen & hören",
+      detail: article.title,
+      href: articleHref(p, article),
+      path: articleHref(p, article).split("?")[0],
+      minutes: article.minutes,
+      done: read,
+      value: read ? "✓" : String(article.minutes),
+      unit: read ? "gelesen" : "Min.",
+      short: true,
+    },
+    {
+      id: "grammatik",
+      title: grammar.title,
+      detail: "Grammatik · dein aktuelles Thema",
+      href: `/grammatik/${grammar.id}`,
+      path: `/grammatik/${grammar.id}`,
+      minutes: 3,
+      done: log.includes("grammar"),
+      value: log.includes("grammar") ? "✓" : "3",
+      unit: log.includes("grammar") ? "geübt" : "Min.",
+      short: false,
+    },
+    {
+      id: "sprechen",
+      title: "Selbst sprechen",
+      detail: "Eine Frage – frei antworten",
+      href: "/sprechen",
+      path: "/sprechen",
+      minutes: 2,
+      done: log.includes("speak"),
+      value: log.includes("speak") ? "✓" : "2",
+      unit: log.includes("speak") ? "geübt" : "Min.",
+      short: true,
+    },
+  ];
+  return all.filter((s) => mode === "full" || s.short).map(({ short, ...s }) => (void short, s));
 }

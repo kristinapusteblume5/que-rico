@@ -67,6 +67,9 @@ test("Wiederholung: fällige + 5 neue, gelernte neue bleiben im Tagesstand", () 
   for (const v of fresh) p = recordReview(p, v, "richtig", now).progress;
   assert.equal(todaysNewWords(p, now).length, 5);
   assert.equal(buildQueue(p, now).filter((c) => fresh.some((f) => f.id === c.vocab.id)).length, 0);
+  assert.equal(buildQueue(p0, now, "neu").length, 5);
+  assert.ok(buildQueue(p0, now, "faellig").every((c) => !fresh.some((f) => f.id === c.vocab.id)));
+  assert.equal(buildQueue(p0, now, "faellig", 3).length, 3);
 });
 
 test("aktives Paket bringt sein Tempo an neuen Wörtern", () => {

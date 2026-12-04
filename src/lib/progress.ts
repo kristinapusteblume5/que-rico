@@ -25,6 +25,7 @@ export interface Progress {
   log: Record<string, Activity[]>; // Datum → erledigte Aktivitäten
   mistakes: MistakeEntry[]; // aus dem KI-Feedback, für das Fehlerprofil
   generated: Article[]; // von der KI geschriebene Texte
+  grammar: Record<string, { level: number; date: string }>; // Grammatikthema → erreichte Stufe
 }
 
 export interface MistakeEntry {
@@ -45,6 +46,7 @@ export const emptyProgress = (): Progress => ({
   log: {},
   mistakes: [],
   generated: [],
+  grammar: {},
 });
 
 /** Lokales Datum als YYYY-MM-DD (nicht UTC – sonst springt der Tag um Mitternacht falsch). */
@@ -176,3 +178,11 @@ export function mistakeStats(p: Progress, now = new Date(), days = 30): MistakeS
     }))
     .sort((a, b) => b.count - a.count);
 }
+
+/** Lektion abschließen: Stufe mindestens 1 (höhere Stufen bleiben erhalten). */
+export function completeLesson(p: Progress, id: string, level = 1, now = new Date()): Progress {
+  const cur = p.grammar[id]?.level ?? 0;
+  return logActivity({ ...p, grammar: { ...p.grammar, [id]: { level: Math.max(cur, level), date: dayKey(now) } } }, "grammar", now);
+}
+
+export const grammarLevel = (p: Progress, id: string) => p.grammar[id]?.level ?? 0;

@@ -3,73 +3,34 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Hills } from "@/components/hills";
-import { cx, Icon, Orb, RoundLink, Sheet, SheetTitle } from "@/components/ui";
-import { articleHref, dueToday, todaysArticle, todaysNewWords } from "@/lib/learning";
-import { dayKey, mistakeStats, week } from "@/lib/progress";
+import { Button, cx, Icon, Orb, RoundLink, Sheet, SheetTitle } from "@/components/ui";
+import { articleHref, currentGrammarTopic, dailySteps, todaysArticle, type LessonMode } from "@/lib/learning";
+import { useFlow } from "@/lib/flow";
+import { useRouter } from "next/navigation";
+import { mistakeStats, week } from "@/lib/progress";
 import { user } from "@/lib/sample-data";
 import { useProgress } from "@/lib/store";
 
-type Step = {
-  title: string;
-  detail: string;
-  value: string;
-  unit: string;
-  href: string;
-  tone: "lime" | "green" | "blue" | "clay";
-  minutes: number;
-  done: boolean;
-  short: boolean;
-};
-
 export function TodayView() {
-  const [mode, setMode] = useState<"short" | "full">("full");
+  const flowCtl = useFlow();
+  const router = useRouter();
+  const [modeChoice, setMode] = useState<LessonMode>("full");
+  const mode: LessonMode = flowCtl.flow?.mode ?? modeChoice;
   const { progress, ready } = useProgress();
-  const todayLog = progress.log[dayKey()] ?? [];
   const article = todaysArticle(progress);
-  const fresh = todaysNewWords(progress);
-  const freshDone = fresh.filter((v) => progress.srs[v.id]).length;
-  const due = dueToday(progress).length;
+  const grammar = currentGrammarTopic(progress);
   // Das Datum erst nach dem Laden auf dem Gerät auswerten (sonst passt die vorgerenderte Seite nicht)
   const focus = mistakeStats(progress)[0];
   const days = week(progress).map((d) => (ready ? d : { ...d, today: false, done: false }));
-  const steps: Step[] = [
-    {
-      title: "Neue Wörter",
-      detail: fresh.slice(0, 3).map((v) => v.es).join(", ") + (fresh.length > 3 ? " …" : ""),
-      value: `${freshDone} / ${fresh.length}`,
-      unit: freshDone === fresh.length ? "erledigt" : "gelernt",
-      href: "/vokabeln/wiederholen",
-      tone: "green",
-      minutes: 2,
-      done: fresh.length > 0 && freshDone === fresh.length,
-      short: false,
-    },
-    {
-      title: "Wiederholen",
-      detail: due ? "als Nächstes" : "alles wiederholt",
-      value: String(due),
-      unit: "fällig",
-      href: "/vokabeln/wiederholen",
-      tone: "lime",
-      minutes: 4,
-      done: due === 0,
-      short: true,
-    },
-    {
-      title: "Lesen & hören",
-      detail: article.title,
-      value: progress.read[article.slug] ? "✓" : String(article.minutes),
-      unit: progress.read[article.slug] ? "gelesen" : "Min.",
-      href: articleHref(progress, article),
-      tone: "green",
-      minutes: article.minutes,
-      done: !!progress.read[article.slug],
-      short: true,
-    },
-    { title: "Ser und Estar", detail: "Grammatik · Stufe 1", value: todayLog.includes("grammar") ? "✓" : "3", unit: todayLog.includes("grammar") ? "geübt" : "Min.", href: "/grammatik/ser-estar", tone: "blue", minutes: 3, done: todayLog.includes("grammar"), short: false },
-    { title: "Selbst sprechen", detail: "Dein Lieblingscafé", value: todayLog.includes("speak") ? "✓" : "3", unit: todayLog.includes("speak") ? "geübt" : "Min.", href: "/sprechen", tone: "clay", minutes: 3, done: todayLog.includes("speak"), short: true },
-  ];
-  const visible = steps.filter((s) => mode === "full" || s.short);
+  const steps = dailySteps(progress, mode);
+  const tones = { neu: "green", wiederholen: "lime", lesen: "green", grammatik: "blue", sprechen: "clay" } as const;
+  const nextStep = steps.find((st) => !st.done);
+  const allDone = !nextStep;
+  const begin = () => {
+    flowCtl.start(mode);
+    if (nextStep) router.push(nextStep.href);
+  };
+  const visible = steps;
   const left = visible.filter((s) => !s.done).reduce((a, s) => a + s.minutes, 0);
 
   return (
@@ -108,6 +69,7 @@ export function TodayView() {
               role="radio"
               aria-checked={mode === id}
               onClick={() => setMode(id)}
+              disabled={!!flowCtl.flow}
               className={cx("min-h-10 rounded-full text-[14px] font-semibold transition-colors", mode === id ? "bg-white text-forest shadow-[0_2px_8px_#1e3a2614]" : "text-sage")}
             >
               {label}
@@ -116,14 +78,14 @@ export function TodayView() {
         </div>
         <ul>
           {visible.map((s, i) => (
-            <li key={s.title}>
-              <Link href={s.href} className={cx("flex items-center gap-3.5 py-3", i < visible.length - 1 && "border-b border-line")}>
+            <li key={s.id}>
+              <Link href={s.href} onClick={() => flowCtl.start(mode)} className={cx("flex items-center gap-3.5 py-3", i < visible.length - 1 && "border-b border-line")}>
                 {s.done ? (
                   <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-leaf">
                     <Icon name="check" size={18} stroke={2.2} />
                   </span>
                 ) : (
-                  <Orb tone={s.tone} />
+                  <Orb tone={tones[s.id]} />
                 )}
                 <span className="min-w-0 flex-1">
                   <span className={cx("block text-[16px] font-semibold", s.done && "text-moss")}>{s.title}</span>
@@ -137,6 +99,18 @@ export function TodayView() {
             </li>
           ))}
         </ul>
+        {allDone ? (
+          <p className="mt-3 rounded-full bg-leaf py-3 text-center text-[15px] font-semibold">¡Hecho! Für heute geschafft ✓</p>
+        ) : (
+          <Button onClick={begin} className="mt-3 w-full">
+            {flowCtl.flow ? `Weiter mit: ${nextStep!.title} →` : "Lektion starten →"}
+          </Button>
+        )}
+        {flowCtl.flow && !allDone && (
+          <button type="button" onClick={flowCtl.stop} className="mt-2 min-h-10 w-full text-[13px] font-semibold text-sage">
+            Länge ändern
+          </button>
+        )}
       </Sheet>
 
       <Sheet className="mt-3 rounded-[28px]">
@@ -150,7 +124,7 @@ export function TodayView() {
           </>
         ) : (
           <>
-            <p className="font-serif text-[24px] leading-tight">Ser und Estar</p>
+            <p className="font-serif text-[24px] leading-tight">{grammar.title}</p>
             <p className="mt-1.5 text-[14px] text-moss">Dein aktuelles Grammatikthema. Sobald die KI deine Antworten korrigiert, zeigt dir dieser Platz, wo du am meisten übst.</p>
           </>
         )}

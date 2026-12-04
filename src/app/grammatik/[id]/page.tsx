@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { GrammarLesson } from "@/features/grammar/grammar-lesson";
+import { lessonById, lessons } from "@/lib/grammar-lessons";
 
-// Im Prototyp gibt es eine ausgearbeitete Lektion; die übrigen folgen in Schritt 3.
 export function generateStaticParams() {
-  return [{ id: "ser-estar" }];
+  return lessons.map((l) => ({ id: l.id }));
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (id !== "ser-estar") notFound();
-  return <GrammarLesson />;
+  const lesson = lessonById(id);
+  if (!lesson) notFound();
+  return <GrammarLesson lesson={lesson} />;
 }

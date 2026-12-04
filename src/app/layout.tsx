@@ -7,6 +7,7 @@ import "@fontsource/figtree/600.css";
 import "@fontsource/figtree/700.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
+import { FlowBar } from "@/components/flow-bar";
 
 export const metadata: Metadata = {
   title: "¡Qué rico!",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="de">
       <body>
         <div className="mx-auto min-h-dvh w-full max-w-[480px] pb-28" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+          <FlowBar />
           {children}
         </div>
         <BottomNav />
