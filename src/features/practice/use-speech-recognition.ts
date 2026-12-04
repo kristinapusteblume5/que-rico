@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { setAudioMode } from "@/lib/speak";
 
 // Kostenlose Spracherkennung des Browsers (Safari auf dem iPhone, Chrome …).
 // Läuft über den Dienst des Geräteherstellers; etwas ungenauer als OpenAI
@@ -63,6 +64,7 @@ export function useSpeechRecognition() {
     };
     r.onerror = (e) => setState(e.error === "not-allowed" || e.error === "service-not-allowed" ? "denied" : "error");
     r.onend = () => {
+      setAudioMode("auto");
       setInterim((live) => {
         if (live) setText((t) => `${t} ${live}`.trim());
         return "";
@@ -70,6 +72,7 @@ export function useSpeechRecognition() {
       setState((s) => (s === "listening" ? "done" : s));
     };
     rec.current = r;
+    setAudioMode("play-and-record");
     try {
       r.start();
       setState("listening");

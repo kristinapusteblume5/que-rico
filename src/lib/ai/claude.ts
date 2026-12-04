@@ -16,9 +16,33 @@ export async function callTool(opts: { system: string; user: string; tool: Tool;
   return provider === "anthropic" ? callClaude(opts) : callGemini(opts);
 }
 
-async function callGemini({ system, user, tool, maxTokens = 2000 }: { system: string; user: string; tool: Tool; maxTokens?: number }): Promise<unknown> {
+// Gemini im Gratis-Kontingent ist zeitweise überlastet (503) oder kurz begrenzt (429).
+// Dann kurz warten und erneut versuchen; zuletzt auf das kleinere „Lite“-Modell ausweichen.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const RETRY = new Set([429, 500, 503, 504]);
+
+async function callGemini(opts: { system: string; user: string; tool: Tool; maxTokens?: number }): Promise<unknown> {
+  const main = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const fallback = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
+  const attempts = [main, main, fallback, fallback];
+  let lastError: unknown;
+  for (let i = 0; i < attempts.length; i++) {
+    if (i > 0) await sleep(i === 1 ? 1200 : 2000);
+    try {
+      return await geminiOnce(attempts[i], opts);
+    } catch (e) {
+      lastError = e;
+      const status = (e as { status?: number }).status;
+      if (status && !RETRY.has(status) && status !== 404) throw e; // z. B. falscher Schlüssel: nicht wiederholen
+      if (status === 404 && attempts[i] === fallback) throw e;
+      if (status === 404) i = 1; // Hauptmodell gibt es nicht → direkt zum Ersatzmodell
+    }
+  }
+  throw lastError;
+}
+
+async function geminiOnce(model: string, { system, user, tool, maxTokens = 2000 }: { system: string; user: string; tool: Tool; maxTokens?: number }) {
   const base = process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com";
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
   const res = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
@@ -27,15 +51,19 @@ async function callGemini({ system, user, tool, maxTokens = 2000 }: { system: st
       contents: [{ role: "user", parts: [{ text: user }] }],
       generationConfig: { responseMimeType: "application/json", responseJsonSchema: tool.input_schema, maxOutputTokens: Math.max(maxTokens, 4000) },
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(25_000),
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
+  if (!res.ok) {
+    const err = new Error(`Gemini ${res.status} (${model}): ${(await res.text().catch(() => "")).slice(0, 300)}`) as Error & { status: number };
+    err.status = res.status;
+    throw err;
+  }
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error("Gemini: keine gültige JSON-Antwort");
+    throw new Error(`Gemini (${model}): keine gültige JSON-Antwort`);
   }
 }
 

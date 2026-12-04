@@ -62,19 +62,40 @@ function pickVoice(region: Region) {
   return voices.find((v) => pref.includes(v.lang.replace("_", "-"))) ?? voices.find((v) => v.lang.startsWith("es")) ?? null;
 }
 
+/** iPhone/Safari: Nach Mikrofon-Nutzung bleibt der Ton im „Telefonat“-Modus (stumm oder Ohrhörer).
+ *  Mit der Audio-Session-API stellen wir vor dem Vorlesen wieder auf normale Wiedergabe. */
+export function setAudioMode(mode: "playback" | "play-and-record" | "auto") {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = mode;
+  } catch {}
+}
+
+// Referenz halten: Safari bricht sonst manchmal mitten im Satz ab (Utterance wird aufgeräumt)
+let lastUtterance: SpeechSynthesisUtterance | null = null;
+
 function speakDevice(text: string, { region = "latam", speed = 1, onBoundary, onEnd }: SpeakOptions) {
   if (!("speechSynthesis" in window)) return false;
   try {
     const synth = window.speechSynthesis;
-    synth.cancel();
+    setAudioMode("playback");
+    // Safari bleibt nach Unterbrechungen (Anruf, App-Wechsel) manchmal „pausiert“ hängen
+    if (synth.paused) synth.resume();
     const u = new SpeechSynthesisUtterance(text);
+    lastUtterance = u;
     const voice = pickVoice(region);
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? (region === "es" ? "es-ES" : "es-MX");
     u.rate = 0.92 * speed;
     if (onBoundary) u.onboundary = (e) => onBoundary(e.charIndex);
-    u.onend = () => onEnd?.();
-    u.onerror = () => onEnd?.();
+    u.onend = () => {
+      if (lastUtterance === u) lastUtterance = null;
+      onEnd?.();
+    };
+    u.onerror = () => {
+      if (lastUtterance === u) lastUtterance = null;
+      onEnd?.();
+    };
     synth.speak(u);
     return true;
   } catch {
@@ -84,9 +105,17 @@ function speakDevice(text: string, { region = "latam", speed = 1, onBoundary, on
 
 export function speak(text: string, opts: SpeakOptions = {}) {
   if (typeof window === "undefined") return false;
-  stopSpeaking();
-  if (!natural) return speakDevice(text, opts);
+  const interrupted = stopSpeaking();
+  if (!natural) {
+    // Direkt nach einem Abbruch kurz warten, sonst ignoriert Safari die neue Ausgabe
+    if (interrupted) {
+      setTimeout(() => speakDevice(text, opts), 150);
+      return "speechSynthesis" in window;
+    }
+    return speakDevice(text, opts);
+  }
 
+  setAudioMode("playback");
   const audio = new Audio(`/api/tts?t=${encodeURIComponent(text.slice(0, 1800))}`);
   current = audio;
   audio.playbackRate = opts.speed ?? 1;
@@ -111,7 +140,9 @@ export function speak(text: string, opts: SpeakOptions = {}) {
   return true;
 }
 
-export function stopSpeaking() {
+/** Stoppt jede Ausgabe. Gibt zurück, ob die Gerätestimme gerade gesprochen hat. */
+export function stopSpeaking(): boolean {
+  let wasSpeaking = false;
   try {
     if (current) {
       current.onended = null;
@@ -119,6 +150,15 @@ export function stopSpeaking() {
       current.pause();
       current = null;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    // Nur abbrechen, wenn wirklich etwas läuft: Ein cancel() direkt vor speak() verschluckt
+    // in Safari auf dem iPhone sonst die nächste Ausgabe.
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        wasSpeaking = true;
+        synth.cancel();
+      }
+    }
   } catch {}
+  return wasSpeaking;
 }

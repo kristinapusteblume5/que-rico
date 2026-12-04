@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { setAudioMode } from "@/lib/speak";
 
 // Sprachaufnahme im Browser. Die Aufnahme bleibt vorerst auf dem Gerät;
 // in Schritt 5 wird sie zur Transkription (Speech-to-Text) an den Server geschickt.
@@ -27,12 +28,14 @@ export function useRecorder() {
       return;
     }
     try {
+      setAudioMode("play-and-record");
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mr = new MediaRecorder(stream);
       chunks.current = [];
       mr.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       mr.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
+        setAudioMode("auto");
         const b = new Blob(chunks.current, { type: mr.mimeType || "audio/webm" });
         setBlob(b);
         setUrl((old) => {

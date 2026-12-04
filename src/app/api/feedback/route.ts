@@ -4,6 +4,8 @@ import { clip, guard } from "@/lib/ai/guard";
 import { feedbackSystem, feedbackTool, feedbackUser } from "@/lib/ai/prompts";
 import { normalizeFeedback } from "@/lib/ai/validate";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const denied = await guard();
   if (denied) return denied;

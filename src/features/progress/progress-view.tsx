@@ -195,6 +195,9 @@ export function ProgressView() {
           </Button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => doImport(e.target.files?.[0])} />
         </div>
+        <Link href="/stimme-test" className="mt-3 inline-flex min-h-10 items-center text-[13px] font-semibold text-moss underline-offset-2 hover:underline">
+          Vorlese-Stimme testen →
+        </Link>
         {msg && (
           <p role="status" className="mt-2 text-[13px] text-moss">
             {msg}
