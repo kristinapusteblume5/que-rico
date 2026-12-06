@@ -133,6 +133,15 @@ function Deck({ initial, mode }: { initial: ReviewCard[]; mode: QueueMode }) {
 
   // Vorder- und Rückseite je nach Übungsart
   const sentence = card.kind === "gap" || card.kind === "verb" ? card.sentence : null;
+  // Auf der Rückseite: der Satz der Übung (Lücke ausgefüllt) samt Übersetzung, sonst der Beispielsatz
+  const backSentence =
+    card.kind === "gap" || card.kind === "verb"
+      ? { es: card.sentence.replace("___", card.answers[0]), de: card.sentenceDe }
+      : card.kind === "es-de" && card.context
+        ? { es: card.context, de: card.contextDe }
+        : v.exampleEs
+          ? { es: v.exampleEs, de: v.exampleDe }
+          : null;
   const front =
     card.kind === "de-es" ? (
       <>
@@ -168,14 +177,8 @@ function Deck({ initial, mode }: { initial: ReviewCard[]; mode: QueueMode }) {
         <span className="whitespace-nowrap text-[13px] font-semibold text-moss">noch {remaining}</span>
       </div>
 
-      {/* Hinweise beim Wischen */}
-      <div className="mt-4 flex justify-between text-[13px] font-bold">
-        <span className={cx("rounded-full px-3 py-1 transition-opacity", dx < -30 || leaving === -1 ? "bg-clay text-clay-ink opacity-100" : "opacity-40")}>← Nochmal</span>
-        <span className={cx("rounded-full px-3 py-1 transition-opacity", dx > 30 || leaving === 1 ? "bg-lime opacity-100" : "opacity-40")}>Gewusst →</span>
-      </div>
-
       {/* Karte */}
-      <div className="relative mt-3 h-[min(52dvh,440px)] min-h-[320px] [perspective:1200px]">
+      <div className="relative mt-5 h-[min(52dvh,440px)] min-h-[320px] [perspective:1200px]">
         <div
           role="button"
           tabIndex={0}
@@ -197,26 +200,21 @@ function Deck({ initial, mode }: { initial: ReviewCard[]; mode: QueueMode }) {
           >
             {/* Vorderseite */}
             <div className="absolute inset-0 flex flex-col rounded-[34px] bg-paper p-6 text-center shadow-[0_12px_40px_#1e3a2614] [backface-visibility:hidden]">
-              <div className="flex flex-1 flex-col justify-center">{front}</div>
-              <p className="text-[12px] text-sage">Antippen zum Umdrehen</p>
+              <SwipeTint dx={dx} leaving={leaving} />
+              <div className="relative flex flex-1 flex-col justify-center">{front}</div>
+              <p className="relative text-[12px] text-sage">Antippen zum Umdrehen</p>
             </div>
             {/* Rückseite */}
             <div className="absolute inset-0 flex flex-col rounded-[34px] bg-forest p-6 text-center text-paper shadow-[0_12px_40px_#1e3a2626] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <div className="flex flex-1 flex-col justify-center">
-                {sentence && card.kind !== "de-es" && (
-                  <p className="mb-3 font-serif text-[22px] leading-snug text-[#c9d6cd]">
-                    {sentence.split("___")[0]}
-                    <span className="text-lime">{card.kind === "gap" || card.kind === "verb" ? card.answers[0] : ""}</span>
-                    {sentence.split("___")[1]}
-                  </p>
-                )}
+              <SwipeTint dx={dx} leaving={leaving} />
+              <div className="relative flex flex-1 flex-col justify-center">
                 <p className="font-serif text-[42px] leading-none text-lime">{v.es}</p>
                 <p className="mt-2 text-[18px] font-semibold">{v.de}</p>
                 {v.regionNote && <p className="mt-1 text-[12px] text-[#c9d6cd]">{v.regionNote}</p>}
-                {v.exampleEs && (
+                {backSentence && (
                   <div className="mt-5 rounded-[22px] bg-white/10 px-4 py-3 text-left">
-                    <p className="font-serif text-[19px] leading-snug">{v.exampleEs}</p>
-                    <p className="text-[13px] text-[#c9d6cd]">{v.exampleDe}</p>
+                    <p className="font-serif text-[19px] leading-snug">{backSentence.es}</p>
+                    {backSentence.de && <p className="text-[13px] text-[#c9d6cd]">{backSentence.de}</p>}
                   </div>
                 )}
               </div>
@@ -234,8 +232,8 @@ function Deck({ initial, mode }: { initial: ReviewCard[]; mode: QueueMode }) {
         >
           <Icon name="sound" size={17} /> Wort
         </button>
-        {v.exampleEs && (
-          <button type="button" onClick={() => speak(v.exampleEs)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper px-4 text-[14px] font-semibold">
+        {backSentence && (
+          <button type="button" onClick={() => speak(backSentence?.es ?? v.exampleEs)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper px-4 text-[14px] font-semibold">
             <Icon name="sound" size={17} /> Satz
           </button>
         )}
@@ -252,4 +250,12 @@ function Deck({ initial, mode }: { initial: ReviewCard[]; mode: QueueMode }) {
       </div>
     </div>
   );
+}
+
+/** Beim Wischen färbt sich die Karte leicht: grün = gewusst, rötlich = nochmal. */
+function SwipeTint({ dx, leaving }: { dx: number; leaving: 0 | 1 | -1 }) {
+  const d = leaving ? leaving * 120 : dx;
+  const o = Math.min(Math.abs(d) / 120, 1) * 0.55;
+  if (!o) return null;
+  return <div className={cx("pointer-events-none absolute inset-0 rounded-[34px]", d > 0 ? "bg-lime" : "bg-clay")} style={{ opacity: o }} />;
 }

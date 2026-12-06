@@ -93,3 +93,14 @@ test("Fehlerprofil: Alternativen zählen nicht, Gruppierung nach Thema", () => {
   assert.equal(s[0].count, 2);
   assert.equal(s[1].label, "Rechtschreibung");
 });
+
+import { completeLesson } from "./progress.ts";
+
+test("Lücken- und Verbübungen erst nach der passenden Grammatik", () => {
+  const p0 = emptyProgress();
+  const hasIndef = (p: typeof p0) => buildQueue(p, now, "faellig", 99).some((c) => c.kind === "verb" && c.vocab.id === "v-acordarse");
+  const acordarseDue = buildQueue(p0, now, "faellig", 99).some((c) => c.vocab.id === "v-acordarse");
+  if (!acordarseDue) return; // nur prüfen, wenn das Wort heute fällig ist
+  assert.equal(hasIndef(p0), false);
+  assert.equal(hasIndef(completeLesson(p0, "indefinido")), true);
+});

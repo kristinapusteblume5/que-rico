@@ -74,7 +74,9 @@ export function buildQueue(p: Progress, now = new Date(), mode: QueueMode = "all
   const freshCards: ReviewCard[] = fresh.map((v) => ({ kind: "es-de", vocab: v }));
   const dueCards: ReviewCard[] = due.map((v, i) => {
     const preset = reviewSession.find((c) => c.vocab.id === v.id);
-    if (preset) return { ...preset, vocab: v };
+    // Lücken- und Verbübungen nur, wenn die Grammatik dazu schon dran war
+    const topic = preset && "topic" in preset ? preset.topic : undefined;
+    if (preset && (!topic || grammarLevel(p, topic) > 0)) return { ...preset, vocab: v };
     // abwechselnd: Spanisch → Deutsch und Deutsch → Spanisch
     return i % 2 === 0 ? { kind: "es-de", vocab: v } : { kind: "de-es", vocab: v, answers: [v.es] };
   });
