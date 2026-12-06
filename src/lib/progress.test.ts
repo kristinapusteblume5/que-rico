@@ -104,3 +104,15 @@ test("Lücken- und Verbübungen erst nach der passenden Grammatik", () => {
   assert.equal(hasIndef(p0), false);
   assert.equal(hasIndef(completeLesson(p0, "indefinido")), true);
 });
+
+import { todaysPrompts } from "./learning.ts";
+
+test("Sprechen: Fragen wechseln täglich und mit „Andere Frage“", () => {
+  const p0 = emptyProgress();
+  const a = todaysPrompts(p0, now);
+  const b = todaysPrompts(p0, new Date(2026, 11, 4, 9));
+  assert.equal(a.length, 4);
+  assert.notEqual(a[0].prompt, b[0].prompt);
+  assert.notEqual(a[1].prompt, todaysPrompts(p0, now, { Rollenspiel: 1 })[1].prompt);
+  assert.deepEqual(todaysPrompts(p0, now).map((x) => x.prompt), a.map((x) => x.prompt));
+});

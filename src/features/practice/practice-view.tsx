@@ -7,7 +7,8 @@ import { AiNotice } from "@/components/ai-notice";
 import { transcribeAudio } from "@/lib/ai/client";
 import type { AiError, FeedbackResult } from "@/lib/ai/types";
 import { logActivity, mistakeStats } from "@/lib/progress";
-import { naturalVersion, practicePrompts, sampleAnswer, sampleFeedback } from "@/lib/sample-data";
+import { naturalVersion, promptPool, sampleAnswer, sampleFeedback } from "@/lib/sample-data";
+import { todaysPrompts, type PromptKind } from "@/lib/learning";
 import { useProgress } from "@/lib/store";
 import { FeedbackError, FeedbackPanel, useFeedback } from "./feedback-panel";
 
@@ -30,13 +31,22 @@ export function PracticeView() {
   const [text, setText] = useState("");
   const [example, setExample] = useState(false);
   const rec = useRecorder();
-  const { progress, update } = useProgress();
+  const { progress, update, ready } = useProgress();
   const fb = useFeedback("speak");
-  const prompt = practicePrompts[pi];
+  const [shift, setShift] = useState<Partial<Record<PromptKind, number>>>({});
+  const prompts = todaysPrompts(progress, new Date(), shift);
+  const prompt = prompts[pi];
   const focus = mistakeStats(progress).find((m) => m.label !== m.category)?.label;
 
   const choose = (i: number) => {
     setPi(i);
+    clear();
+  };
+  const another = () => {
+    setShift((sh) => ({ ...sh, [prompt.kind]: (sh[prompt.kind as PromptKind] ?? 0) + 1 }));
+    clear();
+  };
+  const clear = () => {
     setExample(false);
     fb.reset();
     setText("");
@@ -75,6 +85,9 @@ export function PracticeView() {
     setSttError(null);
   };
 
+  // Die Fragen hängen vom Datum ab: erst auf dem Gerät anzeigen
+  if (!ready) return <div className="min-h-dvh" />;
+
   return (
     <div className="fade-in">
       <div className="px-5 pt-5 text-center">
@@ -99,7 +112,7 @@ export function PracticeView() {
         </div>
 
         <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1">
-          {practicePrompts.map((p, i) => (
+          {prompts.map((p, i) => (
             <button
               key={p.id}
               type="button"
@@ -114,6 +127,9 @@ export function PracticeView() {
 
         <h1 className="mt-5 text-[38px] leading-[1.05]">{prompt.prompt}</h1>
         <p className="mt-2 text-[14px] text-moss">{prompt.hintDe}</p>
+        <button type="button" onClick={another} className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-sage hover:bg-paper">
+          ↻ Andere Frage
+        </button>
       </div>
 
       {mode === "speak" && useBrowser ? (
@@ -248,9 +264,12 @@ export function PracticeView() {
             className="w-full resize-none rounded-[26px] bg-paper px-4 py-4 font-serif text-[21px] leading-snug outline-none focus:ring-2 focus:ring-forest"
           />
           <div className="mt-3 flex gap-2.5">
-            <Button variant="quiet" onClick={() => setText(sampleAnswer)} className="px-4">
-              Beispiel
-            </Button>
+            {/* Die Beispielantwort passt nur zur Café-Frage */}
+            {prompt.prompt === promptPool["Persönlich"][0].prompt && (
+              <Button variant="quiet" onClick={() => setText(sampleAnswer)} className="px-4">
+                Beispiel
+              </Button>
+            )}
             <Button onClick={() => fb.run({ task: prompt.prompt, answer: text, focus })} disabled={!text.trim() || fb.busy} className="flex-1">
               {fb.busy ? "Die KI liest mit …" : "Feedback holen →"}
             </Button>

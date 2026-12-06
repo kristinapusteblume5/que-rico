@@ -648,31 +648,60 @@ export const grammarTopics: GrammarTopic[] = [
 /* Sprechen & Schreiben                                                */
 /* ------------------------------------------------------------------ */
 
-export const practicePrompts = [
-  {
-    id: "p1",
-    kind: "Persönlich",
-    prompt: "¿Tienes un lugar favorito para tomar café? Descríbelo: ¿dónde está, cómo es y qué haces allí?",
-    hintDe: "Dein Lieblingscafé: wo, wie, was du dort machst. Gut für ser/estar.",
-  },
-  {
-    id: "p2",
-    kind: "Rollenspiel",
-    prompt: "Estás en un café en Ciudad de México. Pide algo de tomar y pregunta si tienen leche de avena.",
-    hintDe: "Bestellen und nachfragen – du sprichst mit der Bedienung.",
-  },
-  {
-    id: "p3",
-    kind: "Nacherzählen",
-    prompt: "Cuenta con tus palabras qué hizo Lucía el jueves.",
-    hintDe: "Erzähle den Text nach – im Indefinido.",
-  },
-  {
-    id: "p4",
-    kind: "Eigener Gedanke",
-    prompt: "Übersetze einen Gedanken von heute: „Ich vermisse die Zeit, in der wir uns jeden Tag gesehen haben.“",
-    hintDe: "Tipp: echar de menos / extrañar (LatAm).",
-  },
+export interface PracticePrompt {
+  id: string;
+  kind: string;
+  prompt: string;
+  hintDe: string;
+}
+
+/** Fragen zum Sprechen & Schreiben. Jeden Tag kommt pro Art eine andere dran. */
+export const promptPool: Record<"Persönlich" | "Rollenspiel" | "Eigener Gedanke", Omit<PracticePrompt, "id" | "kind">[]> = {
+  Persönlich: [
+    { prompt: "¿Tienes un lugar favorito para tomar café? Descríbelo: ¿dónde está, cómo es y qué haces allí?", hintDe: "Dein Lieblingscafé: wo, wie, was du dort machst. Gut für ser/estar." },
+    { prompt: "¿Cómo es un domingo perfecto para ti?", hintDe: "Beschreibe deinen idealen Sonntag – im Präsens." },
+    { prompt: "Describe tu barrio. ¿Qué te gusta y qué no?", hintDe: "Wo du wohnst, was es dort gibt. Mit gustar und hay." },
+    { prompt: "¿Qué comida te hace feliz? ¿Por qué?", hintDe: "Dein Lieblingsessen und was du damit verbindest." },
+    { prompt: "¿Qué haces normalmente después del trabajo?", hintDe: "Deine Routine – reflexive Verben wie relajarse, ducharse." },
+    { prompt: "Habla de una persona importante en tu vida. ¿Cómo es?", hintDe: "Aussehen und Charakter – ser – und wie es ihr gerade geht – estar." },
+    { prompt: "¿Qué planes tienes para el fin de semana?", hintDe: "Pläne mit ir a + Infinitiv: Voy a …" },
+    { prompt: "¿Qué te pone de buen humor cuando tienes un mal día?", hintDe: "Kleine Dinge, die dir guttun." },
+    { prompt: "¿Cómo sería tu cita ideal?", hintDe: "Wohin, mit wem, was ihr macht. Tipp: Me gustaría …" },
+    { prompt: "¿Adónde quieres viajar algún día y por qué?", hintDe: "Ein Traumziel und was du dort machen willst – querer, poder." },
+    { prompt: "¿Qué cosas haces para cuidarte?", hintDe: "Was du für dich tust – Präsens, gern mit reflexiven Verben." },
+    { prompt: "¿Qué música escuchas en este momento?", hintDe: "Was du gerade hörst und warum es dir gefällt." },
+  ],
+  Rollenspiel: [
+    { prompt: "Estás en un café en Ciudad de México. Pide algo de tomar y pregunta si tienen leche de avena.", hintDe: "Bestellen und nachfragen – du sprichst mit der Bedienung." },
+    { prompt: "Estás en un mercado. Pregunta por el precio de las frutas y compra lo que necesitas.", hintDe: "¿Cuánto cuesta …? ¿Me da …?" },
+    { prompt: "Llamas a un restaurante para reservar una mesa para el viernes.", hintDe: "Tag, Uhrzeit, wie viele Personen. Höflich: Quisiera …" },
+    { prompt: "Te perdiste en una ciudad nueva. Pide ayuda para llegar a tu hotel.", hintDe: "Nach dem Weg fragen: ¿Cómo llego a …? ¿Está lejos?" },
+    { prompt: "Alguien lindo te sonríe en una fiesta. Empieza una conversación.", hintDe: "Locker anfangen: ¿De dónde conoces a …? ¿Qué tal la fiesta?" },
+    { prompt: "Tu amiga está triste. Pregúntale qué le pasa y anímala.", hintDe: "¿Qué te pasa? No te preocupes …" },
+    { prompt: "Estás en la farmacia. Explica que te duele la cabeza y pide algo.", hintDe: "Me duele … ¿Tiene algo para …?" },
+    { prompt: "Quieres invitar a alguien a salir. Propón un plan.", hintDe: "¿Te gustaría …? ¿Qué tal si …?" },
+    { prompt: "En el hotel, tu habitación tiene un problema. Habla con la recepción.", hintDe: "Freundlich beschweren: Disculpe, es que …" },
+    { prompt: "Conoces a alguien nuevo en una clase de baile. Preséntate.", hintDe: "Name, woher, was du machst – ser, tener, vivir." },
+  ],
+  "Eigener Gedanke": [
+    { prompt: "Übersetze: „Ich vermisse die Zeit, in der wir uns jeden Tag gesehen haben.“", hintDe: "Tipp: extrañar (LatAm) / echar de menos." },
+    { prompt: "Übersetze: „Heute habe ich keine Lust, irgendetwas zu machen.“", hintDe: "Tipp: tener ganas de …" },
+    { prompt: "Übersetze: „Du gehst mir nicht mehr aus dem Kopf.“", hintDe: "Tipp: no irse de la cabeza / no poder sacarse de la cabeza." },
+    { prompt: "Übersetze: „Ich freue mich so sehr auf das Wochenende.“", hintDe: "Tipp: tener muchas ganas de / estar emocionada por." },
+    { prompt: "Übersetze: „Ich muss lernen, öfter Nein zu sagen.“", hintDe: "Tipp: tener que + Infinitiv." },
+    { prompt: "Übersetze: „Wenn ich müde bin, trinke ich lieber Tee.“", hintDe: "Tipp: cuando + estar cansada; preferir." },
+    { prompt: "Übersetze: „Ich glaube, er steht auf mich.“", hintDe: "Tipp: creo que + gustarle a alguien." },
+    { prompt: "Übersetze: „Es ist nicht einfach, aber ich gebe nicht auf.“", hintDe: "Tipp: rendirse – no me rindo." },
+    { prompt: "Übersetze: „Heute ist ein guter Tag, um etwas Neues anzufangen.“", hintDe: "Tipp: ser un buen día para …; empezar." },
+    { prompt: "Schreib einen Gedanken von heute auf Deutsch auf – und dann auf Spanisch.", hintDe: "Was dich heute beschäftigt. Ein, zwei Sätze reichen." },
+  ],
+};
+
+/** Startwerte (werden in der App täglich gewechselt). */
+export const practicePrompts: PracticePrompt[] = [
+  { id: "p1", kind: "Persönlich", ...promptPool["Persönlich"][0] },
+  { id: "p2", kind: "Rollenspiel", ...promptPool["Rollenspiel"][0] },
+  { id: "p4", kind: "Eigener Gedanke", ...promptPool["Eigener Gedanke"][0] },
 ];
 
 export const sampleAnswer =

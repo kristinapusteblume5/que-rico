@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Krissis persönliche Spanisch-Lernapp",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Qué rico", statusBarStyle: "default" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: [{ url: "/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

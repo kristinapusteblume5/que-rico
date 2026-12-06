@@ -2,7 +2,7 @@
 // Verbindet Beispielinhalte mit dem gespeicherten Lernstand.
 
 import { dayKey, dueWords, grammarLevel, newWords, stateOf, type Progress } from "./progress.ts";
-import { articles, collection, grammarTopics, packs, reviewSession, type ReviewCard, type VocabPack } from "./sample-data.ts";
+import { articles, collection, grammarTopics, packs, promptPool, reviewSession, type PracticePrompt, type ReviewCard, type VocabPack } from "./sample-data.ts";
 import type { Article, Vocab } from "./types.ts";
 
 export const NEW_PER_DAY = 5;
@@ -184,4 +184,36 @@ export function dailySteps(p: Progress, mode: LessonMode, now = new Date()): Dai
     },
   ];
   return all.filter((s) => mode === "full" || s.short).map(({ short, ...s }) => (void short, s));
+}
+
+/* ------------------------- Sprechen & Schreiben ------------------------- */
+
+export type PromptKind = "Persönlich" | "Rollenspiel" | "Nacherzählen" | "Eigener Gedanke";
+export const promptKinds: PromptKind[] = ["Persönlich", "Rollenspiel", "Nacherzählen", "Eigener Gedanke"];
+
+const dayNumber = (now: Date) => Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86_400_000);
+
+/**
+ * Die Fragen des Tages: jeden Tag eine andere pro Art, mit „shift“ blättert man weiter.
+ * Nacherzählen bezieht sich auf einen Text, den du schon gelesen hast (sonst den von heute).
+ */
+export function todaysPrompts(p: Progress, now = new Date(), shift: Partial<Record<PromptKind, number>> = {}): PracticePrompt[] {
+  const d = dayNumber(now);
+  const pick = <T,>(list: T[], kind: PromptKind) => list[(((d + (shift[kind] ?? 0)) % list.length) + list.length) % list.length];
+  const read = allArticles(p).filter((a) => p.read[a.slug]);
+  const texts = read.length ? read : [todaysArticle(p, now)];
+  const article = pick(texts, "Nacherzählen");
+  const past = grammarLevel(p, "indefinido") > 0;
+  const q = article.questions.length ? article.questions[(d + (shift["Nacherzählen"] ?? 0)) % article.questions.length] : "";
+  return [
+    { id: "persoenlich", kind: "Persönlich", ...pick(promptPool["Persönlich"], "Persönlich") },
+    { id: "rollenspiel", kind: "Rollenspiel", ...pick(promptPool["Rollenspiel"], "Rollenspiel") },
+    {
+      id: "nacherzaehlen",
+      kind: "Nacherzählen",
+      prompt: `Cuenta con tus palabras: «${article.title}». ${q}`.trim(),
+      hintDe: past ? "Erzähle den Text nach – gern im Indefinido." : "Erzähle den Text nach – das Präsens reicht völlig.",
+    },
+    { id: "gedanke", kind: "Eigener Gedanke", ...pick(promptPool["Eigener Gedanke"], "Eigener Gedanke") },
+  ];
 }
