@@ -291,7 +291,62 @@ const primerViaje: Article = {
   questions: ["¿Por qué eligió Oaxaca?", "¿Qué pasó el segundo día?", "¿Recuerdas un viaje en el que algo salió mal… y luego bien?"],
 };
 
-export const articles: Article[] = [todayArticle, laSobremesa, elMercado, caminar, primerViaje];
+const mariposas: Article = {
+  slug: "mariposas-en-el-estomago",
+  title: "Mariposas en el estómago",
+  kicker: "Persönliche Erzählung",
+  intro: "Camila hat Mateo auf einer Geburtstagsfeier kennengelernt – und seitdem geht er ihr nicht mehr aus dem Kopf.",
+  topics: ["Liebe & Flirten", "Persönliche Geschichten"],
+  level: "A2–B1",
+  minutes: 2,
+  region: "latam",
+  paragraphs: [
+    "Desde el sábado, Mateo [[no se me va de la cabeza|no irse de la cabeza]]. Nos conocimos en el cumpleaños de Sofía: él me [[sonrió|sonreír]] desde el otro lado de la sala y yo, claro, [[me puse roja|ponerse rojo]]. Después nos quedamos hablando en el balcón hasta las dos de la mañana.",
+    "Ayer me escribió: «Oye, ¿te [[late|latir]] ir por unos tacos el viernes?». Le dije que sí, pero ahora tengo [[mariposas en el estómago|mariposas en el estómago]]. ¿Me está [[coqueteando|coquetear]] o solo es amable?",
+    "Mi amiga Daniela dice que es obvio: «¡Le [[gustas|gustarle a alguien]]! Nadie escribe a medianoche por amabilidad». Esta mañana llegó otro mensaje: «Te [[extraño|extrañar]] un poquito, ¿es raro?». No es raro. Yo también lo extraño… y ya pienso en nuestro primer [[beso|el beso]].",
+  ],
+  tokens: {
+    "no irse de la cabeza": { lemma: "no irse de la cabeza", de: "nicht mehr aus dem Kopf gehen", pos: "Ausdruck", context: "„Mateo no se me va de la cabeza“ = Mateo geht mir nicht aus dem Kopf. Wörtlich: er geht mir nicht aus dem Kopf weg.", example: "Esa canción no se me va de la cabeza.", exampleDe: "Dieses Lied geht mir nicht aus dem Kopf.", isNew: true },
+    "sonreír": { lemma: "sonreír", de: "lächeln", pos: "Verb", context: "„me sonrió“ = er hat mich angelächelt. Mit „me“: jemanden anlächeln.", example: "Siempre me sonríe cuando me ve.", exampleDe: "Er lächelt mich immer an, wenn er mich sieht.", isNew: true },
+    "ponerse rojo": { lemma: "ponerse rojo / roja", de: "rot werden", pos: "Ausdruck", context: "„me puse roja“ = ich bin rot geworden. „Ponerse“ = plötzlich etwas werden.", example: "Cuando me miras así, me pongo roja.", exampleDe: "Wenn du mich so ansiehst, werde ich rot.", isNew: true },
+    latir: { lemma: "¿te late …?", de: "Hast du Lust auf …?", pos: "Ausdruck", context: "Locker und typisch mexikanisch. Eigentlich heißt latir „schlagen“ (wie ein Herz).", example: "¿Te late ir al cine?", exampleDe: "Hast du Lust, ins Kino zu gehen?", region: "latam", regionNote: "Mexiko, umgangssprachlich; sonst: ¿Te gustaría …? / ¿Se te antoja …?" },
+    "mariposas en el estómago": { lemma: "tener mariposas en el estómago", de: "Schmetterlinge im Bauch haben", pos: "Ausdruck", context: "Genau wie auf Deutsch.", example: "Antes de la cita tenía mariposas en el estómago.", exampleDe: "Vor dem Date hatte ich Schmetterlinge im Bauch.", isNew: true },
+    coquetear: { lemma: "coquetear (con)", de: "flirten (mit)", pos: "Verb", context: "„¿Me está coqueteando?“ = Flirtet er mit mir? (estar + Gerundium: gerade jetzt).", example: "Creo que está coqueteando contigo.", exampleDe: "Ich glaube, er flirtet mit dir.", isNew: true, region: "latam", regionNote: "Spanien eher: ligar" },
+    "gustarle a alguien": { lemma: "gustarle a alguien", de: "jemandem gefallen, auf jemanden stehen", pos: "Verb", context: "„¡Le gustas!“ = Du gefällst ihm! / Er steht auf dich. Wie gustar: die Person, die gefällt, ist das Subjekt.", example: "Creo que le gustas a Mateo.", exampleDe: "Ich glaube, Mateo steht auf dich." },
+    extrañar: { lemma: "extrañar", de: "vermissen", pos: "Verb", context: "„Te extraño“ = Ich vermisse dich.", example: "Te extraño mucho.", exampleDe: "Ich vermisse dich sehr.", region: "latam", regionNote: "Spanien: echar de menos" },
+    "el beso": { lemma: "el beso", de: "der Kuss", pos: "Substantiv", context: "„nuestro primer beso“ = unser erster Kuss. Verb: besar = küssen.", example: "Me dio un beso antes de irse.", exampleDe: "Er gab mir einen Kuss, bevor er ging.", isNew: true },
+  },
+  questions: ["¿Dónde se conocieron Camila y Mateo?", "¿Qué le propone Mateo?", "¿Cómo te sientes tú cuando alguien te gusta?"],
+};
+
+const despuesDelBaile: Article = {
+  slug: "despues-del-baile",
+  title: "Después del baile",
+  kicker: "Kurzgeschichte",
+  intro: "Camila und Mateo gehen zum Salsa-Abend. Viel Chemie, eine Taxifahrt – und eine Frage vor der Haustür.",
+  topics: ["Liebe & Flirten", "Ausgehen"],
+  level: "A2–B1",
+  minutes: 2,
+  region: "latam",
+  paragraphs: [
+    "El viernes, Camila y Mateo van a una noche de salsa. Él no baila muy bien, pero tiene algo… Cada vez que la [[mira a los ojos|mirar a los ojos]], ella siente pura [[química|la química]]. Daniela, desde la barra, le grita: «¡Ese chico [[está buenísimo|estar bueno]]!».",
+    "En la última canción, él [[se acerca|acercarse]] despacio. «[[Me tienes loco|tener loco a alguien]]», le dice al oído. Ella no contesta: lo besa. En el taxi se [[comen a besos|comerse a besos]], y el taxista, muy discreto, sube la música.",
+    "Frente a su casa, Mateo pregunta, un poco nervioso: «¿Me puedo [[quedar a dormir|quedarse a dormir]]?». Camila sonríe: «Solo si mañana me haces el desayuno». Lo que pasa después se queda entre ellos. Solo una cosa: el lunes, Daniela ve un [[chupetón|el chupetón]] en el cuello de su amiga y no para de reírse.",
+  ],
+  tokens: {
+    "mirar a los ojos": { lemma: "mirar a los ojos", de: "in die Augen schauen", pos: "Ausdruck", context: "„la mira a los ojos“ = er schaut ihr in die Augen. „la“ = sie (Camila).", example: "Mírame a los ojos y dímelo.", exampleDe: "Schau mir in die Augen und sag es mir.", isNew: true },
+    "la química": { lemma: "la química", de: "die Chemie (zwischen zwei Menschen)", pos: "Substantiv", context: "Wie auf Deutsch: wenn es zwischen zwei Menschen funkt.", example: "Entre nosotros hay mucha química.", exampleDe: "Zwischen uns stimmt die Chemie total.", isNew: true },
+    "estar bueno": { lemma: "estar bueno / buena", de: "heiß sein, gut aussehen (umgangssprachlich)", pos: "Ausdruck", context: "Mit estar geht es ums Aussehen: „está buenísimo“ = er ist richtig heiß. Ziemlich direkt – eher unter Freundinnen.", example: "¿Viste al nuevo vecino? Está bueno, ¿eh?", exampleDe: "Hast du den neuen Nachbarn gesehen? Der ist heiß, oder?", isNew: true, regionNote: "Achtung: „es bueno“ heißt einfach „er ist ein guter Mensch“." },
+    acercarse: { lemma: "acercarse (a)", de: "näherkommen, sich nähern", pos: "Verb", context: "„se acerca despacio“ = er kommt langsam näher.", example: "Se acercó y me susurró algo al oído.", exampleDe: "Er kam näher und flüsterte mir etwas ins Ohr.", isNew: true },
+    "tener loco a alguien": { lemma: "tener loco / loca a alguien", de: "jemanden verrückt machen", pos: "Ausdruck", context: "„Me tienes loco“ = Du machst mich verrückt (vor Verlangen oder Verliebtheit). Eine Frau sagt: „Me tienes loca“.", example: "Me tienes loca, ¿lo sabías?", exampleDe: "Du machst mich verrückt, wusstest du das?", isNew: true },
+    "comerse a besos": { lemma: "comerse a besos", de: "sich wild küssen, knutschen", pos: "Ausdruck", context: "Wörtlich: sich mit Küssen auffressen.", example: "Se comieron a besos en la puerta.", exampleDe: "Sie haben sich an der Tür wild geküsst.", isNew: true },
+    "quedarse a dormir": { lemma: "quedarse a dormir", de: "über Nacht bleiben", pos: "Ausdruck", context: "„¿Me puedo quedar a dormir?“ = Darf ich über Nacht bleiben?", example: "Si quieres, te puedes quedar a dormir.", exampleDe: "Wenn du willst, kannst du über Nacht bleiben.", isNew: true },
+    "el chupetón": { lemma: "el chupetón", de: "der Knutschfleck", pos: "Substantiv", context: "Kommt von chupar = saugen.", example: "¡Tienes un chupetón en el cuello!", exampleDe: "Du hast einen Knutschfleck am Hals!", isNew: true, regionNote: "Argentinien/Uruguay: el chupón" },
+  },
+  questions: ["¿Adónde van Camila y Mateo el viernes?", "¿Qué pasa en el taxi?", "¿Qué frase del texto te parece la más coqueta? ¿Por qué?"],
+};
+
+export const articles: Article[] = [todayArticle, laSobremesa, elMercado, caminar, primerViaje, mariposas, despuesDelBaile];
 
 /* ------------------------------------------------------------------ */
 /* Vokabeln                                                            */
@@ -790,6 +845,62 @@ export const packs: VocabPack[] = [
       { es: "el tomate", de: "die Tomate", pos: "Substantiv", ex: "Corta el tomate en cubitos.", exDe: "Schneid die Tomate in Würfel.", note: "Mexiko: el jitomate" },
       { es: "probar", de: "probieren, kosten", pos: "Verb", ex: "¿Quieres probar la sopa?", exDe: "Möchtest du die Suppe probieren?" },
       { es: "estar rico / rica", de: "lecker sein", pos: "Ausdruck", ex: "¡Qué rica está la salsa!", exDe: "Wie lecker die Soße ist!" },
+    ],
+  },
+  {
+    id: "coqueteo",
+    title: "Coqueteo",
+    titleDe: "Flirten & Verliebtsein",
+    theme: "Flirten, Dates & Gefühle",
+    level: "A2–B1",
+    tone: "clay",
+    scene:
+      "—Oye, ¿te puedo invitar a salir? —¿Me estás coqueteando? —Un poquito… Es que no te me vas de la cabeza. —Bueno, sí. Pero primero un café. … Después de la cita, él la abraza, ella se pone roja y le da un beso. Esa noche le escribe: «Ya te extraño».",
+    sceneDe:
+      "„Hey, darf ich dich um ein Date bitten?“ – „Flirtest du gerade mit mir?“ – „Ein bisschen … Du gehst mir einfach nicht aus dem Kopf.“ – „Na gut, ja. Aber erst mal ein Kaffee.“ … Nach dem Date umarmt er sie, sie wird rot und gibt ihm einen Kuss. Am Abend schreibt er ihr: „Ich vermisse dich schon.“",
+    words: [
+      { es: "coquetear (con)", de: "flirten (mit)", pos: "Verb", ex: "¿Me estás coqueteando?", exDe: "Flirtest du gerade mit mir?", note: "Spanien eher: ligar" },
+      { es: "te extraño", de: "ich vermisse dich", pos: "Ausdruck", ex: "Llevo dos días sin verte y ya te extraño.", exDe: "Ich habe dich zwei Tage nicht gesehen und vermisse dich schon.", note: "Spanien: te echo de menos" },
+      { es: "no poder sacarse a alguien de la cabeza", de: "jemanden nicht aus dem Kopf bekommen", pos: "Ausdruck", ex: "No me lo puedo sacar de la cabeza.", exDe: "Ich bekomme ihn nicht aus dem Kopf." },
+      { es: "besar", de: "küssen", pos: "Verb", ex: "Me besó en la mejilla al despedirse.", exDe: "Er hat mich zum Abschied auf die Wange geküsst." },
+      { es: "el beso", de: "der Kuss", pos: "Substantiv", ex: "Me dio un beso antes de irse.", exDe: "Er gab mir einen Kuss, bevor er ging." },
+      { es: "gustarle a alguien", de: "jemandem gefallen, auf jemanden stehen", pos: "Ausdruck", ex: "Creo que le gustas.", exDe: "Ich glaube, er steht auf dich." },
+      { es: "me encantas", de: "ich finde dich toll", pos: "Ausdruck", ex: "No sé cómo decirlo… me encantas.", exDe: "Ich weiß nicht, wie ich es sagen soll … ich finde dich toll." },
+      { es: "invitar a salir", de: "um ein Date bitten", pos: "Ausdruck", ex: "Por fin me invitó a salir.", exDe: "Endlich hat er mich um ein Date gebeten." },
+      { es: "la cita", de: "das Date, die Verabredung", pos: "Substantiv", ex: "Mañana tengo una cita con Mateo.", exDe: "Morgen habe ich ein Date mit Mateo." },
+      { es: "tener mariposas en el estómago", de: "Schmetterlinge im Bauch haben", pos: "Ausdruck", ex: "Cuando me escribe, tengo mariposas en el estómago.", exDe: "Wenn er mir schreibt, habe ich Schmetterlinge im Bauch." },
+      { es: "estar enamorado / enamorada de", de: "verliebt sein in", pos: "Ausdruck", ex: "Creo que estoy enamorada de él.", exDe: "Ich glaube, ich bin in ihn verliebt." },
+      { es: "abrazar", de: "umarmen", pos: "Verb", ex: "Me abrazó muy fuerte.", exDe: "Er hat mich ganz fest umarmt." },
+      { es: "ponerse rojo / roja", de: "rot werden", pos: "Ausdruck", ex: "Cuando me sonríe, me pongo roja.", exDe: "Wenn er mich anlächelt, werde ich rot." },
+      { es: "verse guapo / guapa", de: "gut aussehen", pos: "Ausdruck", ex: "¡Qué guapa te ves hoy!", exDe: "Du siehst heute aber gut aus!", note: "Lateinamerika: „te ves“; Spanien eher „estás guapa“" },
+    ],
+  },
+  {
+    id: "picante",
+    title: "Picante",
+    titleDe: "Ein bisschen spicy",
+    theme: "Anziehung, Knistern & Küsse",
+    level: "B1",
+    tone: "clay",
+    scene:
+      "—Me encanta tu mirada. —¿Ah, sí? —Sí… y entre nosotros hay mucha química, ¿no crees? —Puede ser. Acércate. … Se comen a besos en el sofá. Más tarde, acurrucados, ella le dice: «Me tienes loca». Él sonríe: «¿Me quedo a dormir?».",
+    sceneDe:
+      "„Ich liebe deinen Blick.“ – „Ach ja?“ – „Ja … und zwischen uns stimmt die Chemie, findest du nicht?“ – „Kann sein. Komm näher.“ … Sie knutschen wild auf dem Sofa. Später, aneinandergekuschelt, sagt sie: „Du machst mich verrückt.“ Er lächelt: „Bleibe ich über Nacht?“",
+    words: [
+      { es: "estar bueno / buena", de: "heiß sein (umgangssprachlich)", pos: "Ausdruck", ex: "Tu amigo está buenísimo.", exDe: "Dein Freund ist richtig heiß.", note: "direkt – eher unter Freundinnen; „es bueno“ = er ist ein guter Mensch" },
+      { es: "me tienes loco / loca", de: "du machst mich verrückt", pos: "Ausdruck", ex: "No sé qué me hiciste, pero me tienes loca.", exDe: "Ich weiß nicht, was du mit mir gemacht hast, aber du machst mich verrückt." },
+      { es: "la química", de: "die Chemie (zwischen zwei Menschen)", pos: "Substantiv", ex: "Entre nosotros hay mucha química.", exDe: "Zwischen uns stimmt die Chemie total." },
+      { es: "la mirada", de: "der Blick", pos: "Substantiv", ex: "Me encanta tu mirada.", exDe: "Ich liebe deinen Blick." },
+      { es: "hacer ojitos", de: "schöne Augen machen", pos: "Ausdruck", ex: "Toda la noche me estuvo haciendo ojitos.", exDe: "Den ganzen Abend hat er mir schöne Augen gemacht.", note: "vor allem Lateinamerika" },
+      { es: "acercarse", de: "näherkommen", pos: "Verb", ex: "Acércate un poquito más.", exDe: "Komm ein bisschen näher." },
+      { es: "susurrar al oído", de: "ins Ohr flüstern", pos: "Ausdruck", ex: "Me susurró algo al oído y me puse roja.", exDe: "Er flüsterte mir etwas ins Ohr und ich wurde rot." },
+      { es: "seducir", de: "verführen", pos: "Verb", ex: "¿Me estás intentando seducir?", exDe: "Versuchst du gerade, mich zu verführen?" },
+      { es: "comerse a besos", de: "sich wild küssen, knutschen", pos: "Ausdruck", ex: "Nos comimos a besos en el taxi.", exDe: "Wir haben im Taxi wild rumgeknutscht." },
+      { es: "acurrucarse", de: "sich ankuscheln", pos: "Verb", ex: "Nos acurrucamos en el sofá a ver una peli.", exDe: "Wir haben uns auf dem Sofa angekuschelt und einen Film geschaut." },
+      { es: "quedarse a dormir", de: "über Nacht bleiben", pos: "Ausdruck", ex: "¿Te quieres quedar a dormir?", exDe: "Willst du über Nacht bleiben?" },
+      { es: "tener ganas de ti", de: "Lust auf dich haben", pos: "Ausdruck", ex: "Tengo muchas ganas de verte… y de ti.", exDe: "Ich habe große Lust, dich zu sehen … und auf dich." },
+      { es: "me prendes", de: "du machst mich an", pos: "Ausdruck", ex: "No me mires así, que me prendes.", exDe: "Schau mich nicht so an, das macht mich an.", note: "Mexiko, umgangssprachlich und direkt" },
+      { es: "el chupetón", de: "der Knutschfleck", pos: "Substantiv", ex: "¡Tienes un chupetón en el cuello!", exDe: "Du hast einen Knutschfleck am Hals!", note: "Argentinien/Uruguay: el chupón" },
     ],
   },
 ];
