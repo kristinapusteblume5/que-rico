@@ -30,18 +30,6 @@ Beispiele:
 
 Die App rechnet das Jahr selbst aus. Sie funktioniert also auch in den kommenden Jahren ohne Änderung.
 
-## Startbildschirm vor dem Livegang umstellen
-
-Zum Testen erscheint der Startbildschirm im Moment bei jedem Öffnen. Bevor du die App weitergibst, öffne `app.js` und ändere ganz oben diese Zeile:
-
-`const STARTBILD_BEI_JEDEM_OEFFNEN = true;`
-
-in:
-
-`const STARTBILD_BEI_JEDEM_OEFFNEN = false;`
-
-Danach sieht man den Startbildschirm nur noch beim allerersten Besuch, mit den Knöpfen zum Check-in und zum Kalender.
-
 ## Texte ändern
 
 Alle Texte der Nächte, Rituale, Meditationen, Integration und Danke stehen in `content.js`. Diese Datei ist aus dem Dokument „Rauhnächte-App, alle Inhalte“ erzeugt. Kleine Änderungen kannst du direkt in `content.js` machen.

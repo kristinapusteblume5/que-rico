@@ -2,10 +2,6 @@
    Speichert nur Auswahl im Check-in und Häkchen, lokal auf dem Gerät. */
 (function () {
   'use strict';
-  /* Schalter für den Startbildschirm:
-     true  = erscheint bei jedem Öffnen kurz (gut zum Testen)
-     false = erscheint nur beim allerersten Besuch, mit den Knöpfen zu Check-in und Kalender */
-  const STARTBILD_BEI_JEDEM_OEFFNEN = true;
   const C = window.C;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -556,8 +552,8 @@
     return `<div class="splash${first ? ' first' : ''}" id="splash"><img class="ph" src="img/raeucherbuendel.jpg" alt=""><div class="sv"></div>
       <svg class="smoke" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="wisp" x="-60%" y="-30%" width="220%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.013 0.045" numOctaves="2" seed="7"><animate attributeName="baseFrequency" values="0.013 0.045;0.019 0.065;0.013 0.045" dur="8s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12"/><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="emb"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset=".5" stop-color="#F09A4E" stop-opacity=".35"/><stop offset="1" stop-color="#A4552F" stop-opacity="0"/></radialGradient></defs>
       <circle class="glow" cx="168" cy="398" r="30" fill="url(#emb)"/><g filter="url(#wisp)"><path class="sm" stroke-width="3.2" d="M168 396 C156 356 186 330 170 290 C156 256 186 232 172 196 C162 168 180 140 174 110"/><path class="sm s2" stroke-width="4" d="M168 396 C180 360 150 340 166 304 C180 272 152 250 164 214 C174 186 156 160 162 130"/><path class="sm s3" stroke-width="3.4" d="M168 396 C154 366 182 346 170 316 C160 288 184 268 172 236 C162 210 180 186 172 156"/><path class="sm s4" stroke-width="2.4" d="M168 396 C176 374 162 358 172 338 C182 318 164 302 174 282"/></g></svg>
-      <div class="sc"><div class="logo t1"><span class="it">R</span></div><span class="kicker t1">Mein</span><span class="it t1 nm">Rauhnächte</span><span class="kicker t1">Ritual</span><span class="ln t2"></span><span class="it t3 hi">Schön, dass du da bist.</span>
-      ${first ? `<div class="acts t3"><a class="btn btn-paper" href="#/weg">Wo stehst du gerade?</a><a class="btn btn-ghost-light" href="#/kalender">${ico.cal}Den Kalender ansehen</a></div>` : ''}</div></div>`;
+      <div class="sc">${first ? '<div class="logo t1"><span class="it">R</span></div>' : ''}<span class="kicker t1">Mein</span><span class="it t1 nm">Rauhnächte</span><span class="kicker t1">Ritual</span>
+      ${first ? `<span class="ln t2"></span><p class="t3 intro">Zwölf Abende Rückblick, zwölf Nächte Ausblick und dein eigenes Buch.</p><p class="it t3 hi">Wie möchtest du beginnen?</p><div class="acts t3"><a class="btn btn-paper" href="#/weg"><span class="stack" style="align-items:center"><span>Ersteinstellung machen</span><small style="font-weight:300;font-size:12px">Wo stehst du gerade? Drei kurze Fragen</small></span></a><a class="btn btn-ghost-light" href="#/wissen"><span class="stack" style="align-items:center"><span>Erst einmal belesen</span><small style="font-weight:300;font-size:12px">Was sind die Rauhnächte?</small></span></a><a class="small" href="#/kalender" style="color:#E6D6C3;padding:8px 0">Kalender der Nächte ansehen</a></div>` : ''}</div></div>`;
   }
   function showSplash(first) {
     if (first) {
@@ -569,7 +565,7 @@
     el.addEventListener('click', close); setTimeout(close, 2800);
   }
   render();
-  if (S.checkin && STARTBILD_BEI_JEDEM_OEFFNEN) showSplash(false);
+  showSplash(false);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

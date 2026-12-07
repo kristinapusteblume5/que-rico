@@ -273,3 +273,13 @@ nav.tabbar a[aria-current=page]{color:var(--terra);font-weight:500}
 @keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.splash .ph,.sm,.glow{animation:none}.t1,.t2,.t3{opacity:1;animation:none}}
 .splash:not(.first){left:50%;right:auto;width:100%;max-width:480px;transform:translateX(-50%)}
+.splash .intro{font-size:15px;font-weight:300;color:#E6D6C3;max-width:300px;margin-top:6px}
+.splash.first .sc{padding-bottom:max(36px,calc(env(safe-area-inset-bottom) + 24px))}
+.splash.first .logo{width:52px;height:52px;margin-bottom:4px}.splash.first .logo span{font-size:38px}
+.splash.first .nm{font-size:42px}
+.splash .acts .btn{min-height:62px}
+.splash.first .sc{padding-top:120px;background:linear-gradient(180deg,rgba(30,21,16,0) 0,rgba(30,21,16,.6) 120px,rgba(30,21,16,.9) 230px)}
+.splash .hi{margin:2px 0 0}
+.splash.first .intro{margin-top:2px}
+.splash:not(.first) .sc{padding-bottom:max(110px,calc(env(safe-area-inset-bottom) + 90px))}
+.splash:not(.first) .nm{font-size:54px}
